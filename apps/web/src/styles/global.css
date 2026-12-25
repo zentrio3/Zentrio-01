@@ -1,0 +1,322 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-syne: "Syne", "Plus Jakarta Sans", sans-serif;
+  --font-grotesk: "Space Grotesk", "Inter", sans-serif;
+  --font-editorial: "Instrument Serif", Georgia, serif;
+
+  --color-brand: #4f46e5;
+  --color-brand-hover: #4338ca;
+  --color-teal: #0d9488;
+  --color-ember: #ff7a1a;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #0f172a;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.03em;
+    color: #0f172a;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+.enterprise-container {
+  width: 100%;
+  max-width: 1220px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.enterprise-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.enterprise-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+}
+
+.bento-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.bento-card:hover {
+  border-color: #c7d2fe;
+  box-shadow: 0 18px 36px -12px rgba(79, 70, 229, 0.1), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+  transform: translateY(-2px);
+}
+
+.grid-backdrop {
+  background-image:
+    radial-gradient(circle at 75% 15%, rgba(79, 70, 229, 0.06), transparent 42%),
+    radial-gradient(circle at 18% 82%, rgba(13, 148, 136, 0.05), transparent 40%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+}
+
+.eyebrow-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #4f46e5;
+}
+
+.tabular-metric {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Editorial Logo Reveal & Motion */
+@keyframes zentrioMarkIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(8px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes zentrioWordmarkIn {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.28em;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: -0.035em;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zentrioProgressSweep {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes zentrioFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-mark-in {
+  animation: zentrioMarkIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-wordmark-in {
+  animation: zentrioWordmarkIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.animate-progress-sweep {
+  transform-origin: left center;
+  animation: zentrioProgressSweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+.animate-hero-enter {
+  animation: zentrioFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes zentrioModalIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes zentrioTabIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zentrioDrawerIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes zentrioFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-card-stagger {
+  animation: zentrioFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-in {
+  animation: zentrioModalIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-tab-in {
+  animation: zentrioTabIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-drawer-in {
+  animation: zentrioDrawerIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: zentrioFadeIn 0.18s ease-out both;
+}
+
+/* Global accessible keyboard focus ring */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mark-in,
+  .animate-wordmark-in,
+  .animate-progress-sweep,
+  .animate-hero-enter,
+  .animate-card-stagger,
+  .animate-modal-in,
+  .animate-tab-in,
+  .animate-drawer-in,
+  .animate-fade-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* 3D-Logo Chamfered Architectural Primitives */
+.logo-chamfer-panel {
+  clip-path: polygon(
+    14px 0%,
+    calc(100% - 14px) 0%,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0% calc(100% - 14px),
+    0% 14px
+  );
+}
+
+.logo-blade-pill {
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+
+.studio-reticle-bg {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(255, 122, 26, 0.06), transparent 44%),
+    radial-gradient(circle at 50% 42%, rgba(15, 23, 42, 0.04), transparent 64%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 56px 56px, 56px 56px;
+}
+
+/* Homepage Intro Gate: hides chrome until 3D Logo solo moment completes */
+html.zentrio-intro-locked header[data-zentrio-nav] {
+  opacity: 0;
+  transform: translateY(-18px);
+  pointer-events: none;
+}
+
+header[data-zentrio-nav] {
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Responsive Hero Unified Group Sizing (handles short landscape phones cleanly) */
+.hero-logo-slot {
+  width: min(clamp(185px, 42vw, 360px), 44svh);
+}
+
+.hero-wordmark-slot {
+  width: clamp(190px, 56vw, 380px);
+  margin-top: clamp(0.75rem, 2.4svh, 1.65rem);
+}
+
+.hero-unified-group {
+  transform: translateY(clamp(8px, 2.2svh, 24px));
+}
+
+@media (max-height: 520px) {
+  .hero-logo-slot {
+    width: min(175px, 31svh);
+  }
+  .hero-wordmark-slot {
+    width: clamp(150px, 30vw, 220px);
+    margin-top: 0.4rem;
+  }
+  .hero-unified-group {
+    transform: translateY(0px);
+  }
+}

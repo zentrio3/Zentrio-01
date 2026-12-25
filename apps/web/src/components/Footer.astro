@@ -1,0 +1,205 @@
+---
+import { SITE_INFO } from '../data/site';
+
+interface Props {
+  variant?: 'default' | 'logo-light';
+}
+
+const { variant = 'default' } = Astro.props;
+const isDark = false;
+---
+
+<footer
+  class:list={[
+    'mt-auto border-t',
+    isDark
+      ? 'border-white/10 bg-[#05080f] text-slate-300'
+      : 'border-slate-200 bg-slate-50',
+  ]}
+>
+  <div class="enterprise-container py-12">
+    <div class="grid gap-10 md:grid-cols-12">
+      <!-- Brand Summary -->
+      <div class="md:col-span-4">
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <img src="/zentrio-mark.png" alt="Zentrio" class="h-8 w-8 shrink-0 object-contain" />
+          <span class:list={['font-heading text-lg font-extrabold uppercase tracking-[0.16em]', isDark ? 'text-white' : 'text-slate-950']}>
+            {SITE_INFO.name}
+          </span>
+        </a>
+        <p class:list={['mt-4 max-w-xs text-sm leading-relaxed', isDark ? 'text-slate-400' : 'text-slate-600']}>
+          {SITE_INFO.description}
+        </p>
+        <div class="mt-5 flex flex-wrap gap-2 text-xs font-medium">
+          {
+            SITE_INFO.socials.map((s) => (
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={[
+                  'rounded-md border px-2.5 py-1.5 transition-colors',
+                  isDark
+                    ? 'border-white/15 bg-white/5 text-slate-300 hover:border-[#ff7a1a]/60 hover:text-white'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900',
+                ]}
+              >
+                {s.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Company Links -->
+      <div class="md:col-span-2">
+        <h3 class:list={['text-xs font-semibold uppercase tracking-wider', isDark ? 'text-white' : 'text-slate-900']}>
+          Company
+        </h3>
+        <ul class:list={['mt-4 space-y-2.5 text-sm', isDark ? 'text-slate-400' : 'text-slate-600']}>
+          <li><a href="/" class={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Home</a></li>
+          <li><a href="/projects" class={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Projects</a></li>
+          <li><a href="/pricing" class={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Pricing</a></li>
+          <li><a href="/feedback" class={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Client Feedback</a></li>
+          <li><a href="/contact" class={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Contact & Team</a></li>
+        </ul>
+      </div>
+
+      <!-- Platform & Legal -->
+      <div class="md:col-span-2">
+        <h3 class:list={['text-xs font-semibold uppercase tracking-wider', isDark ? 'text-white' : 'text-slate-900']}>
+          Platform & Legal
+        </h3>
+        <ul class:list={['mt-4 space-y-2.5 text-sm', isDark ? 'text-slate-400' : 'text-slate-600']}>
+          <li><a href="/portal/client-login" class={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Client Login</a></li>
+          <li><a href="/portal/client-register" class={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Create Account</a></li>
+          <li><a href="/privacy" class={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Privacy Policy</a></li>
+          <li><a href="/terms" class={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Terms & Conditions</a></li>
+          <li><a href="/refund-policy" class={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Refund Policy</a></li>
+        </ul>
+      </div>
+
+      <!-- Newsletter -->
+      <div class="md:col-span-4">
+        <h3 class:list={['text-xs font-semibold uppercase tracking-wider', isDark ? 'text-white' : 'text-slate-900']}>
+          Engineering Updates
+        </h3>
+        <p class:list={['mt-4 text-sm', isDark ? 'text-slate-400' : 'text-slate-600']}>
+          Quarterly product releases, AI architecture notes, and platform updates.
+        </p>
+        <form id="footerSubscribeForm" class="mt-4 flex gap-2">
+          <input
+            id="footerSubscribeEmail"
+            type="email"
+            required
+            placeholder="name@company.com"
+            aria-label="Email address for updates"
+            class:list={[
+              'w-full rounded-lg border px-3.5 py-2 text-sm focus:outline-none focus:ring-2',
+              isDark
+                ? 'border-white/15 bg-white/5 text-white placeholder:text-slate-500 focus:border-[#ff7a1a] focus:ring-[#ff7a1a]/20'
+                : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-indigo-600/15',
+            ]}
+          />
+          <button
+            id="footerSubscribeBtn"
+            type="submit"
+            class:list={[
+              'shrink-0 cursor-pointer px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60',
+              isDark
+                ? 'logo-blade-pill bg-[#ff7a1a] text-[#070a10] font-bold hover:bg-[#ff9240]'
+                : 'rounded-lg bg-slate-900 text-white hover:bg-slate-800',
+            ]}
+          >
+            Subscribe
+          </button>
+        </form>
+        <p id="footerSubscribeStatus" class="mt-2 hidden text-xs font-medium"></p>
+        <p class:list={['mt-2 text-xs', isDark ? 'text-slate-500' : 'text-slate-500']}>
+          Direct inquiries: <a href={`mailto:${SITE_INFO.contactEmail}`} class={isDark ? 'underline hover:text-slate-300' : 'underline hover:text-slate-800'}>{SITE_INFO.contactEmail}</a>
+        </p>
+      </div>
+    </div>
+
+    <div class:list={['mt-10 flex flex-col items-start justify-between gap-4 border-t pt-6 text-xs sm:flex-row sm:items-center', isDark ? 'border-white/10 text-slate-500' : 'border-slate-200 text-slate-500']}>
+      <span>{SITE_INFO.copyright}</span>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="/privacy" class={isDark ? 'hover:text-slate-300' : 'hover:text-slate-800'}>Privacy</a>
+        <a href="/terms" class={isDark ? 'hover:text-slate-300' : 'hover:text-slate-800'}>Terms</a>
+        <a href="/refund-policy" class={isDark ? 'hover:text-slate-300' : 'hover:text-slate-800'}>Refunds</a>
+        <button
+          type="button"
+          id="openCookieSettingsBtn"
+          class={isDark ? 'cursor-pointer hover:text-slate-300' : 'cursor-pointer hover:text-slate-800'}
+        >
+          Cookie Settings
+        </button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById('footerSubscribeForm');
+    const emailInput = document.getElementById('footerSubscribeEmail');
+    const btn = document.getElementById('footerSubscribeBtn');
+    const status = document.getElementById('footerSubscribeStatus');
+    const cookieBtn = document.getElementById('openCookieSettingsBtn');
+
+    if (cookieBtn) {
+      cookieBtn.addEventListener('click', function () {
+        window.dispatchEvent(new CustomEvent('zentrio:open-cookie-preferences'));
+      });
+    }
+
+    if (form && emailInput && btn && status) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        if (!email) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        status.classList.add('hidden');
+
+        try {
+          let match = document.cookie.match(/(?:^|;\s*)csrfToken=([^;]+)/);
+          let csrf = match ? decodeURIComponent(match[1]) : '';
+          if (!csrf) {
+            await fetch('/api/auth/csrf-token', { credentials: 'include' }).catch(function () {});
+            match = document.cookie.match(/(?:^|;\s*)csrfToken=([^;]+)/);
+            csrf = match ? decodeURIComponent(match[1]) : '';
+          }
+
+          const res = await fetch('/api/subscribe', {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': csrf,
+            },
+            body: JSON.stringify({ email: email }),
+          });
+          const data = await res.json().catch(function () { return {}; });
+          status.classList.remove('hidden');
+          if (res.ok && data.success) {
+            status.className = 'mt-2 text-xs font-medium text-teal-700';
+            status.textContent = 'Subscribed. Check your inbox for confirmation.';
+            form.reset();
+          } else {
+            status.className = 'mt-2 text-xs font-medium text-rose-600';
+            status.textContent = data.message || 'Unable to subscribe right now.';
+          }
+        } catch (err) {
+          status.classList.remove('hidden');
+          status.className = 'mt-2 text-xs font-medium text-rose-600';
+          status.textContent = 'Network error. Please try again.';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Subscribe';
+        }
+      });
+    }
+  })();
+</script>

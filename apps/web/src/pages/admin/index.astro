@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { WorkspaceApp } from '../../components/workspace/WorkspaceApp';
+---
+
+<BaseLayout
+  title="Zentrio Workspace | Operations & Client Hub"
+  description="Authenticated Zentrio workspace for clients, engineers, and administrators."
+  canonicalPath="/admin/"
+  showNavbar={false}
+  showFooter={false}
+  showAssistant={false}
+>
+  <WorkspaceApp client:only="react" />
+</BaseLayout>

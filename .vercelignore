@@ -1,0 +1,31 @@
+# Dependencies
+node_modules
+**/node_modules
+
+# Environment
+.env.local
+.env.production
+.env.txt
+
+# Root-level duplicate videos, archives, and screen recordings
+/REMOVE_THE_LOGIN_PORTAL_FROM_T.mp4
+/portal-login
+/assets
+Thumbs.db
+server/logs
+scratch
+
+# Unused heavy media
+**/hero-animation.webm
+**/REMOVE_THE_LOGIN_PORTAL_FROM_T.mp4
+
+# Ignore all duplicate background video copies (rewritten by vercel.json to the single root /background-video.mp4)
+apps/**/background video.mp4
+apps/**/background-video.mp4
+apps/**/videos/background-video.mp4
+
+# Temporary root scripts & docs
+clean-pages-theme.js
+fix-app.js
+remove-theme.js
+docs

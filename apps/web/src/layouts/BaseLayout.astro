@@ -1,0 +1,170 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { CookieBannerIsland } from '../components/CookieBannerIsland';
+import { ChatAssistantIsland } from '../components/ChatAssistantIsland';
+import { SITE_INFO } from '../data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  showAssistant?: boolean;
+  showNavbar?: boolean;
+  showFooter?: boolean;
+  navVariant?: 'default' | 'logo-light';
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = SITE_INFO.description,
+  canonicalPath = '/',
+  showAssistant = true,
+  showNavbar = true,
+  showFooter = true,
+  navVariant = 'default',
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = `${SITE_INFO.domain}${canonicalPath}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="application-name" content="Zentrio" />
+    <meta name="theme-color" content="#141922" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Zentrio" />
+    <meta name="msapplication-TileColor" content="#141922" />
+    <meta name="msapplication-config" content="/browserconfig.xml" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=5" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=5" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=5" />
+    <link rel="shortcut icon" href="/favicon.ico?v=5" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=5" />
+    <link rel="manifest" href="/site.webmanifest?v=5" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_INFO.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${SITE_INFO.domain}/zentrio-mark.png`} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+  </head>
+  <body class="bg-[#f8fafc] text-slate-900">
+    <a
+      href="#mainContent"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+    >
+      Skip to main content
+    </a>
+
+    {showNavbar && <Navbar currentPath={canonicalPath} variant={navVariant} />}
+
+    <main id="mainContent" class="flex-1">
+      <slot />
+    </main>
+
+    {showFooter && <Footer variant={navVariant} />}
+
+    <CookieBannerIsland client:load />
+    {showAssistant && <ChatAssistantIsland client:load />}
+    <script>
+      import { getFirebaseAnalytics } from '../lib/firebase';
+      getFirebaseAnalytics();
+
+      if ('serviceWorker' in navigator) {
+        const isLocalDev =
+          location.hostname === 'localhost' ||
+          location.hostname === '127.0.0.1' ||
+          location.hostname === '[::1]';
+
+        if (isLocalDev) {
+          // Only unregister stale dev SWs that do NOT hold an active Web Push subscription
+          navigator.serviceWorker.getRegistrations().then((regs) => {
+            regs.forEach((reg) => {
+              reg.pushManager?.getSubscription().then((sub) => {
+                if (!sub) reg.unregister().catch(() => {});
+              }).catch(() => {});
+            });
+          }).catch(() => {});
+          if ('caches' in window) {
+            caches.keys().then((keys) => {
+              keys
+                .filter((k) => k.startsWith('zentrio-pwa-'))
+                .forEach((k) => caches.delete(k).catch(() => {}));
+            }).catch(() => {});
+          }
+        } else if (location.protocol === 'https:') {
+          window.addEventListener('load', () => {
+            const hadController = Boolean(navigator.serviceWorker.controller);
+            let refreshing = false;
+
+            const safeReload = () => {
+              if (refreshing) return;
+              const active = document.activeElement;
+              const isTyping =
+                active instanceof HTMLInputElement ||
+                active instanceof HTMLTextAreaElement ||
+                (active instanceof HTMLElement && active.isContentEditable);
+              if (isTyping) {
+                // Defer reload until user finishes typing so form input is never lost
+                active.addEventListener('blur', () => {
+                  if (!refreshing) {
+                    refreshing = true;
+                    window.location.reload();
+                  }
+                }, { once: true });
+                return;
+              }
+              refreshing = true;
+              window.location.reload();
+            };
+
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+              // Only reload when upgrading an already-installed SW (never on first visit)
+              if (hadController) safeReload();
+            });
+
+            navigator.serviceWorker
+              .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+              .then((reg) => {
+                // Check for a fresh deploy whenever the user returns to the app/tab
+                document.addEventListener('visibilitychange', () => {
+                  if (document.visibilityState === 'visible') {
+                    reg.update().catch(() => {});
+                  }
+                });
+              })
+              .catch(() => {});
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

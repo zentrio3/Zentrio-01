@@ -1,0 +1,931 @@
+{
+  "extractedAt": "2026-12-04",
+  "sourcePath": "apps/website",
+  "brand": {
+    "name": "Zentrio",
+    "fullTitle": "Zentrio | Enterprise Software & AI Engineering Collective",
+    "shortDescription": "Premier AI Software Engineering & Design Collective providing web apps, mobile apps, custom AI chatbots, and machine learning models.",
+    "longDescription": "Zentrio architects production-ready artificial intelligence solutions, React web applications, Flutter mobile platforms, and YOLO neural vision models.",
+    "founded": "Q1 2024",
+    "copyright": "© 2026 Zentrio. All rights reserved.",
+    "domainsFoundInRepo": [
+      "https://zentrio.ai",
+      "https://zentrio-3.vercel.app"
+    ],
+    "emailsFoundInRepo": {
+      "indexFooter": "zentrio3.contact@gmail.com",
+      "legalPolicies": "zentrio3.contact@gmail.com",
+      "subpagesFooterAndRefundAndSeo": "zentriotechnology3@gmail.com",
+      "teamEmails": {
+        "w1": "syedrashid272005@gmail.com",
+        "w2": "pushparajforyou6@gmail.com",
+        "w3": "gxwr143@gmail.com",
+        "w4": "rishigeshkrishnasamy412@gmail.com"
+      }
+    },
+    "manifest": {
+      "name": "Zentrio - Enterprise AI Platforms & Solutions",
+      "short_name": "Zentrio",
+      "start_url": "/",
+      "theme_color": "#6366f1",
+      "background_color": "#0b0f19",
+      "display": "standalone",
+      "icons": [
+        { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+      ]
+    },
+    "socialLinks": {
+      "githubRepo": "https://github.com/Rishi4676/ZENTRIO3",
+      "whatsapp": "https://chat.whatsapp.com/E5S9aCFY4vj0fg1z8874Yj",
+      "facebook": "https://www.facebook.com/zentrio3",
+      "instagram": "https://www.instagram.com/zentrio3",
+      "threads": "https://www.threads.com/@zentrio3",
+      "x": "https://x.com/zentrio_3",
+      "youtube": "https://www.youtube.com/@zentrio3",
+      "linkedin": "https://www.linkedin.com/company/zentrio3",
+      "discord": "#",
+      "reddit": "#",
+      "githubFooter": "#"
+    }
+  },
+  "designSystem": {
+    "theme": "Deep Midnight Cyber AI (Glassmorphism + Dark Mode default, Light Mode toggle in app.js)",
+    "colors": {
+      "bgPrimary": "#040711",
+      "bgSecondary": "#0a0f24",
+      "bgDarkLegal": "#0a0a0f",
+      "bgCard": "linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 32, 0.92) 100%)",
+      "bgCardHover": "linear-gradient(135deg, rgba(23, 37, 72, 0.92) 0%, rgba(15, 25, 52, 0.96) 100%)",
+      "bgGlass": "rgba(10, 16, 30, 0.82)",
+      "borderColor": "rgba(99, 102, 241, 0.25)",
+      "borderHover": "rgba(0, 223, 216, 0.55)",
+      "textPrimary": "#FFFFFF",
+      "textSecondary": "#F1F5F9",
+      "textMuted": "#94A3B8",
+      "accentBlue": "#3B82F6",
+      "accentViolet": "#A855F7",
+      "accentIndigo": "#6366F1",
+      "accentCyan": "#00DFD8"
+    },
+    "gradients": {
+      "primary": "linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #00DFD8 100%)",
+      "text": "linear-gradient(135deg, #FFFFFF 30%, #00DFD8 70%, #A855F7 100%)",
+      "buttonPrimary": "linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)",
+      "buttonPrimaryHover": "linear-gradient(135deg, #00DFD8 0%, #6366F1 100%)"
+    },
+    "typography": {
+      "sans": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      "heading": "'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      "previewConsoleFont": "'Plus Jakarta Sans', sans-serif",
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+    },
+    "layout": {
+      "navbarHeight": "72px",
+      "containerMaxWidth": "1280px (1440px at >=1600px)",
+      "borderRadiusSm": "8px",
+      "borderRadiusMd": "14px",
+      "borderRadiusLg": "22px"
+    },
+    "effectsAndLibraries": [
+      "GSAP 3.12.2 (scroll/entrance animations)",
+      "Lenis 1.0.19 (smooth scrolling)",
+      "ZentrioNeuralBackground procedural hero canvas (opacity: 0.85, speed: 0.4, glow: 12, particleCount: 65)",
+      "Global Quantum Constellation canvas (30 particles on desktop, disabled <768px)",
+      "Global looping muted background video (/background-video.mp4, excluded on legal pages)",
+      "Splash screen loader (~650ms fade)",
+      "3D perspective tilt hover cards (max 8deg) with cursor radial glow"
+    ]
+  },
+  "navigation": {
+    "primaryLinks": [
+      { "label": "Home", "href": "/" },
+      { "label": "Projects", "href": "/projects" },
+      { "label": "Feedback", "href": "/feedback" },
+      { "label": "Pricing", "href": "/pricing" },
+      { "label": "Contact", "href": "/contact" }
+    ],
+    "authenticatedLink": { "label": "Workspace", "href": "/admin/" },
+    "authActions": [
+      { "label": "Log In", "href": "/portal/client-login", "type": "secondary" },
+      { "label": "Get Started", "href": "/portal/client-register", "type": "primary" }
+    ],
+    "guestInterceptedRoutes": ["/signup", "/contact", "/feedback"],
+    "footerColumns": {
+      "company": [
+        { "label": "Home", "href": "/" },
+        { "label": "Projects", "href": "/projects" },
+        { "label": "Feedback", "href": "/feedback" },
+        { "label": "Pricing", "href": "/pricing" }
+      ],
+      "resourcesAndLegal": [
+        { "label": "Contact", "href": "/contact" },
+        { "label": "Privacy Policy", "href": "/privacy" },
+        { "label": "Terms & Conditions", "href": "/terms" },
+        { "label": "Refund Policy", "href": "/refund-policy" },
+        { "label": "Log In", "href": "/login" },
+        { "label": "Sign Up", "href": "/signup" },
+        { "label": "GitHub", "href": "https://github.com" }
+      ],
+      "bottomLegalLinks": [
+        { "label": "Privacy Policy", "href": "/privacy" },
+        { "label": "Terms & Conditions", "href": "/terms" },
+        { "label": "Refund Policy", "href": "/refund-policy" },
+        { "label": "Cookie Settings", "action": "data-cookie-settings=true" }
+      ]
+    }
+  },
+  "routes": [
+    {
+      "path": "/",
+      "sourceFile": "apps/website/index.html",
+      "title": "Zentrio | Enterprise Software & AI Engineering Collective",
+      "description": "Zentrio architects production-ready artificial intelligence solutions, React web applications, Flutter mobile platforms, and YOLO neural vision models.",
+      "canonical": "https://zentrio.ai/",
+      "sitemap": { "priority": "1.0", "changefreq": "daily" }
+    },
+    {
+      "path": "/projects",
+      "sourceFile": "apps/website/pages/project.html",
+      "title": "Zentrio | Portfolio & Case Studies",
+      "description": "Explore Zentrio's portfolio of web applications, mobile platforms, RAG chatbots, predictive analytics dashboards, vector brand systems, and machine learning classifiers.",
+      "canonical": "https://zentrio.ai/projects",
+      "sitemap": { "priority": "0.9", "changefreq": "weekly" }
+    },
+    {
+      "path": "/feedback",
+      "sourceFile": "apps/website/pages/feedback.html",
+      "title": "Zentrio | Client Feedback & Reviews",
+      "description": "Share your experience working with Zentrio or browse reviews from our enterprise partners and clients.",
+      "canonical": "https://zentrio.ai/feedback",
+      "sitemap": { "priority": "0.8", "changefreq": "weekly" }
+    },
+    {
+      "path": "/pricing",
+      "sourceFile": "apps/website/pages/pricing.html",
+      "title": "Zentrio | Service Solutions Catalog & Pricing",
+      "description": "Explore simple, scalable flat-fee catalog pricing for Zentrio's web applications, mobile platforms, RAG chatbots, analytics pipelines, UI/UX, and neural modules.",
+      "canonical": "https://zentrio.ai/pricing",
+      "sitemap": { "priority": "0.9", "changefreq": "weekly" }
+    },
+    {
+      "path": "/contact",
+      "sourceFile": "apps/website/pages/contact.html",
+      "title": "Zentrio | Contact & Team Directory",
+      "description": "Reach out to Zentrio's engineering team or request custom architecture assessments for your enterprise platforms.",
+      "canonical": "https://zentrio.ai/contact",
+      "sitemap": { "priority": "0.8", "changefreq": "monthly" }
+    },
+    {
+      "path": "/privacy",
+      "aliases": ["/privacy.html", "/privacy-policy", "/privacy-policy.html"],
+      "sourceFile": "apps/website/pages/privacy-policy.html",
+      "title": "Privacy Policy | Zentrio",
+      "sitemap": { "priority": "0.4", "changefreq": "yearly" }
+    },
+    {
+      "path": "/terms",
+      "aliases": ["/terms.html", "/terms-of-service", "/terms-of-service.html"],
+      "sourceFile": "apps/website/pages/terms-of-service.html",
+      "title": "Terms & Conditions | Zentrio",
+      "sitemap": { "priority": "0.4", "changefreq": "yearly" }
+    },
+    {
+      "path": "/refund-policy",
+      "aliases": ["/refund-policy.html"],
+      "sourceFile": "apps/website/pages/refund-policy.html",
+      "title": "Refund Policy | Zentrio",
+      "sitemap": { "priority": "0.4", "changefreq": "yearly" }
+    },
+    {
+      "path": "/preview-bg",
+      "sourceFile": "apps/website/pages/preview-bg.html",
+      "title": "Zentrio - Premium Background Animation Preview Console"
+    },
+    {
+      "path": "/publicity",
+      "sourceFile": "apps/website/publicity/index.html",
+      "title": "Zentrio | Marketing & Publicity Assets"
+    }
+  ],
+  "homePage": {
+    "hero": {
+      "badge": "Introducing Zentrio Platform",
+      "headline": "Build AI Solutions For The Future",
+      "subtitle": "Accelerate your product cycles, automate customer support networks, and unlock intelligent insight pipelines with our premium software architecture and machine learning engineering.",
+      "ctas": [
+        { "label": "Explore Projects", "href": "/projects", "style": "gradient" },
+        { "label": "Give Feedback", "href": "/feedback", "style": "secondary" }
+      ]
+    },
+    "about": {
+      "tag": "Who We Are",
+      "title": "Architecting Intelligent Digital Systems",
+      "paragraphs": [
+        "Zentrio is a premier software engineering and design collective. We partner with growth-focused businesses to construct robust, high-performance digital products infused with machine learning models.",
+        "Our multidisciplinary engineers operate at the intersection of database scaling, predictive algorithm tuning, and responsive UI design—ensuring your system runs smoothly at any tier of user demand."
+      ],
+      "stats": [
+        { "value": "2+", "label": "Years Exp" },
+        { "value": "15+", "label": "Projects Done" },
+        { "value": "99%", "label": "Happy Clients" }
+      ],
+      "timeline": [
+        {
+          "date": "Q1 2024",
+          "title": "Zentrio Founded",
+          "description": "Launched with a core team of 3 developers, providing specialized AI consulting and model tuning services."
+        },
+        {
+          "date": "Q3 2025",
+          "title": "V2 Architecture Release",
+          "description": "Scaled our portfolio to over 80 clients and deployed custom LLM integration nodes globally."
+        },
+        {
+          "date": "Active",
+          "title": "Enterprise CRM & Vector Solutions",
+          "description": "Pioneering real-time streaming interfaces, RAG architectures, and custom YOLO vision classifiers."
+        }
+      ]
+    },
+    "coreServices": [
+      {
+        "title": "Web Application",
+        "description": "Constructing high-performance React and Node.js web portals equipped with secure cookie-based JWT sessions, database nodes, and smooth GSAP layouts."
+      },
+      {
+        "title": "Mobile Application",
+        "description": "Deploying native iOS and Android apps via Flutter and React Native. Connected to high-speed serverless backends like Supabase and Firebase."
+      },
+      {
+        "title": "Chatbot & AI Assistant",
+        "description": "Designing custom support pipelines using Gemini, Claude, and GPT. Equipped with RAG engines and vector index search parameters."
+      },
+      {
+        "title": "Machine Learning",
+        "description": "Training neural networks for predictive scoring, natural language parsing, computer vision sorting, and automated media generations."
+      },
+      {
+        "title": "Data Analytics",
+        "description": "Integrating large-scale data pipelines via Python, Pandas, and Spark, producing responsive business intelligence charts and reporting sheets."
+      },
+      {
+        "title": "UI & UX Design",
+        "description": "Crafting high-fidelity interactive wireframes in Figma and Framer. Standardizing components, spacing layers, and styling guidelines."
+      }
+    ],
+    "newsletter": {
+      "heading": "Stay Updated",
+      "description": "Subscribe for our quarterly engineering releases.",
+      "endpoint": "POST /api/subscribe"
+    },
+    "seoSchemaMetrics": {
+      "aggregateRating": { "ratingValue": "4.9", "reviewCount": "48" },
+      "faqs": [
+        {
+          "question": "What services does Zentrio provide?",
+          "answer": "Zentrio builds production-ready React web applications, Flutter mobile apps, custom RAG AI chatbots, predictive analytics pipelines, and YOLO computer vision neural models."
+        },
+        {
+          "question": "How much does custom AI software development cost?",
+          "answer": "Zentrio provides transparent flat-fee catalog pricing starting from ₹999 for foundational setup to ₹20,000 for advanced Machine Learning models."
+        },
+        {
+          "question": "How fast can Zentrio deliver a project?",
+          "answer": "Most web apps and AI chatbots are delivered within 7 to 14 business days with full documentation, source code ownership, and 24/7 technical support."
+        }
+      ]
+    }
+  },
+  "projectsCatalog": [
+    {
+      "id": 1,
+      "title": "Web Application Solutions",
+      "category": "Web Application",
+      "shortDesc": "Custom web applications, enterprise portals, SaaS platforms, dashboards and management systems.",
+      "longDesc": "A complete suite of web application development solutions designed for scale and responsiveness. We build customized dashboards, administrative interfaces, SaaS platforms, and customer management hubs using cutting-edge design languages and secure server integrations.",
+      "technologies": ["HTML5", "CSS3", "JavaScript", "React", "Next.js", "Node.js", "Express.js", "MongoDB", "Firebase", "Vercel"],
+      "features": [
+        "Responsive Dark Glassmorphism Dashboards",
+        "Secure Cookie-based JWT Authorization Protocols",
+        "Optimized NoSQL Schema and Mongoose Models",
+        "Real-time Bidirectional WebSockets Communication Pipelines"
+      ],
+      "useCases": [
+        "Enterprise SaaS Customer Management Hubs",
+        "Real-time Inventory Tracking & Billing Dashboards",
+        "High-density Financial Overview & Analytical Portals"
+      ],
+      "metrics": { "timeline": "4 Months", "client": "Synergy Corp", "impact": "+38% Automation Rate" },
+      "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 2,
+      "title": "Mobile Application Solutions",
+      "category": "Mobile Application",
+      "shortDesc": "Cross-platform and native mobile applications with offline-first capabilities.",
+      "longDesc": "High-performance native and hybrid mobile applications built for modern mobile operating systems. Configured with secure biometric entries, real-time push notifications, and local offline-first SQLite synchronization engines.",
+      "technologies": ["Flutter", "React Native", "Expo", "Android Studio", "Kotlin", "Swift", "Firebase", "Supabase"],
+      "features": [
+        "Biometric Fingerprint and FaceID Authorization",
+        "Offline-first SQL Database Synchronizations",
+        "Custom Push Notification Scheduling Pipelines",
+        "Native Rendering Speed Optimizations"
+      ],
+      "useCases": [
+        "On-the-go Enterprise Analytics & CRM Mobile Clients",
+        "Connected IoT Sensor Tracking & Control Apps",
+        "Internal Company Communication & Resource Portals"
+      ],
+      "metrics": { "timeline": "3.5 Months", "client": "BioPulse Inc", "impact": "120K+ Play Store Installs" },
+      "image": "/assets/mobile_app.jpg"
+    },
+    {
+      "id": 3,
+      "title": "AI Chatbot Solutions",
+      "category": "Chatbot & AI Assistant",
+      "shortDesc": "Custom AI assistants, customer support bots and RAG automation systems.",
+      "longDesc": "Autonomous customer assistance pipelines using Retrieval-Augmented Generation (RAG) paradigms over Large Language Models (LLMs). Securely maps manuals, API pages, and help desks into conversational nodes.",
+      "technologies": ["OpenAI", "Gemini", "Claude", "Ollama", "LangChain", "RAG", "Pinecone", "FAISS"],
+      "features": [
+        "Context-aware Vector Document Index Ingestion",
+        "Fallback Semantic Search Guardrails",
+        "Auto-generated Citation and Page References",
+        "Chat Dashboard Analytics and Prompt Tuning Toolkits"
+      ],
+      "useCases": [
+        "Customer Support Automated Ticket Deflection Nodes",
+        "Internal Knowledge Base Ingestion Assistant Tools",
+        "E-commerce Multi-language Interactive Product Guides"
+      ],
+      "metrics": { "timeline": "2 Months", "client": "Kortex SaaS", "impact": "74% Auto-Resolution Rate" },
+      "image": "https://images.unsplash.com/photo-1531747118685-ca8fa6e08806?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 4,
+      "title": "Data Analytics Solutions",
+      "category": "Data Analytics",
+      "shortDesc": "Business intelligence and advanced analytics dashboards with custom chart setups.",
+      "longDesc": "Large-scale data pipelines and regression model engines. Extracts logs from ERP databases, clusters values, and exposes real-time charts showing product velocities and supply optimizations.",
+      "technologies": ["Python", "Pandas", "NumPy", "SQL", "Tableau", "Power BI", "Apache Spark", "Excel"],
+      "features": [
+        "Interactive SVG Data Heatmaps and Trendlines",
+        "Apache Spark Cluster Ingestion Rules",
+        "Automated Weekly PDF Summary Report Senders",
+        "Statistical Outlier and Anomaly Warnings"
+      ],
+      "useCases": [
+        "Multi-channel Sales Velocity & Forecasting Dashboards",
+        "Supply Chain Delay & Node Bottleneck Identifiers",
+        "User Retention & Platform Conversion Rate Monitors"
+      ],
+      "metrics": { "timeline": "5 Months", "client": "Apex Retailers", "impact": "-18% Stockout Rate" },
+      "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 5,
+      "title": "Branding & Logo Solutions",
+      "category": "Logo Design",
+      "shortDesc": "Modern startup branding, logo assets and digital design guidelines.",
+      "longDesc": "Complete brand creation guidelines for startups. Covers typography grids, logo lockups, digital stationary, vector brand books, and interactive 3D elements in web browsers.",
+      "technologies": ["Figma", "Canva", "Illustrator", "Photoshop", "CorelDRAW", "Spline"],
+      "features": [
+        "Procedural and Responsive SVG Vector Marks",
+        "Figma Component and Color System Blueprints",
+        "High-resolution Print-ready Export Files",
+        "Interactive 3D Web Branding Guidelines"
+      ],
+      "useCases": [
+        "Tech Startup Brand Architecture & Assets Pack",
+        "SaaS Product Identity Redesigns & Spacing Systems",
+        "Digital Marketing Stationary & Vector Assets Packs"
+      ],
+      "metrics": { "timeline": "1.5 Months", "client": "Nebula Corp", "impact": "100% Original Vector Marks" },
+      "image": "https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 6,
+      "title": "Invitation Design Solutions",
+      "category": "Invitation Design",
+      "shortDesc": "Professional digital invitations, creative event cards, and branding.",
+      "longDesc": "Custom high-end invite generators. Users prompt the system to render custom graphic layouts, typography hierarchies, and background gradients. Includes digital RSVP verification logs.",
+      "technologies": ["Canva", "Photoshop", "Illustrator", "Adobe Express", "Figma"],
+      "features": [
+        "Automated Custom Gradient Generation Models",
+        "Dynamic Spacing and Word Wrapping Layers",
+        "Single-click RSVP Link Generators",
+        "High-density SVG Export Configurations"
+      ],
+      "useCases": [
+        "SaaS Annual Engineering Conference Digital Invites",
+        "Premium Corporate Event Interactive Cards",
+        "Customer VIP Product Launch RSVP Portals"
+      ],
+      "metrics": { "timeline": "2 Months", "client": "Vows & Venues", "impact": "50K+ RSVPs Handled" },
+      "image": "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 7,
+      "title": "Documentation Solutions",
+      "category": "Project Report",
+      "shortDesc": "Professional project reports, engineering reports, and technical documentation templates.",
+      "longDesc": "Engineered documentation templates converting repository structures, code comments, and database schemas into high-fidelity LaTeX PDFs. Standardizes layout structures and formats mathematical formulas.",
+      "technologies": ["MS Word", "Google Docs", "LaTeX", "Overleaf", "Canva Docs"],
+      "features": [
+        "Structured LaTeX Macro Definitions",
+        "Automated Code Comment Extraction Pipelines",
+        "High-contrast Mathematical Formula Formats",
+        "Multi-format Export (PDF, Docx, Markdown)"
+      ],
+      "useCases": [
+        "ISO 27001 Compliance Spec Documentation",
+        "API Integration Development Manuals",
+        "Venture Capital Funding Pitch Technical Reports"
+      ],
+      "metrics": { "timeline": "2.5 Months", "client": "Zentrio Internal", "impact": "Saved 40+ Hours/Report" },
+      "image": "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 8,
+      "title": "UI/UX Solutions",
+      "category": "UI & UX Design",
+      "shortDesc": "Modern user experiences, wireframes, high-fidelity prototypes and layouts.",
+      "longDesc": "User interface prototyping systems. Establishes design guidelines, charts visual components, maps spacing guidelines, and exports high-fidelity interactive wireframes for development handover.",
+      "technologies": ["Figma", "Adobe XD", "Framer", "Miro", "FigJam", "Spline"],
+      "features": [
+        "Sleek Glassmorphism Spacing Guidelines",
+        "Responsive Flex Grid Prototypes",
+        "High-fidelity Interaction State Diagrams",
+        "Keyboard Navigation Flow Audits"
+      ],
+      "useCases": [
+        "Enterprise Finance Analytics Wireframe Handover",
+        "E-commerce Multi-step Purchase Funnel Optimization",
+        "SaaS Admin Layout Spacing Design System"
+      ],
+      "metrics": { "timeline": "3 Months", "client": "Aurelius Labs", "impact": "94% System Usability Score" },
+      "image": "https://images.unsplash.com/photo-1541462608143-67571c6738dd?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 9,
+      "title": "Machine Learning Solutions",
+      "category": "Machine Learning",
+      "shortDesc": "AI prediction systems, classification engines and intelligent automation.",
+      "longDesc": "Edge-based machine learning classifiers. Specializes in custom object recognition nodes (YOLO) for logistics sorting, predictive regression pipelines, and automated text summary generations.",
+      "technologies": ["Python", "TensorFlow", "PyTorch", "OpenCV", "YOLO", "Keras", "Scikit-Learn", "HuggingFace"],
+      "features": [
+        "Low-latency Frame Ingestion Pipelines",
+        "Fine-tuned YOLO Image Recognition Weights",
+        "Secure API Wrapper Endpoint Integration",
+        "Automated Model Accuracy Log Monitors"
+      ],
+      "useCases": [
+        "Logistic Conveyer Real-time Sorting Vision Engines",
+        "Medical Biometric Anomaly Detection Pipelines",
+        "Automated Document Data Parsing & Classification"
+      ],
+      "metrics": { "timeline": "6 Months", "client": "Logix Logistics", "impact": "99.8% Vision Accuracy" },
+      "image": "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "pricingCatalog": {
+    "currency": "INR",
+    "tiers": [
+      {
+        "id": "svc_web",
+        "tier": "Web Application",
+        "description": "Custom web applications, enterprise portals, SaaS platforms, dashboards and management systems.",
+        "originalPrice": 14999,
+        "offerPrice": 9999,
+        "discountLabel": "33% OFF",
+        "billingType": "Fixed fee",
+        "features": [
+          "React / Next.js Frameworks",
+          "Secure JWT User Database",
+          "Optimized Backend API Routes",
+          "Custom Admin Dashboard Panel"
+        ],
+        "ctaHref": "/contact"
+      },
+      {
+        "id": "svc_mobile",
+        "tier": "Mobile Application",
+        "description": "Cross-platform and native mobile applications with offline-first capabilities.",
+        "originalPrice": 19999,
+        "offerPrice": 15000,
+        "discountLabel": "25% OFF",
+        "billingType": "Fixed fee",
+        "features": [
+          "iOS & Android Unified Builds",
+          "Biometric Authentication Keys",
+          "Offline SQLite Sync Engine",
+          "Live Push Notification Center"
+        ],
+        "ctaHref": "/contact"
+      },
+      {
+        "id": "svc_ai_rag",
+        "tier": "AI Chatbot",
+        "description": "Custom AI assistants, customer support bots and conversational automation systems.",
+        "originalPrice": 29999,
+        "offerPrice": 18999,
+        "discountLabel": "36% OFF",
+        "billingType": "Fixed fee",
+        "features": [
+          "Custom RAG Vector Ingestion",
+          "Gemini & Claude API Routing",
+          "Context-aware Reference Links",
+          "Prompt Tuning Dashboard Panel"
+        ],
+        "ctaHref": "/contact"
+      },
+      {
+        "id": "svc_analytics",
+        "tier": "Data Analytics",
+        "description": "Business intelligence charts and automated analytic dashboard systems.",
+        "originalPrice": 19999,
+        "offerPrice": 12999,
+        "discountLabel": "35% OFF",
+        "billingType": "Fixed fee",
+        "features": [
+          "Data Parsing Clusters",
+          "Statistical Anomaly Flags",
+          "Weekly PDF Summary Emailers",
+          "Interactive Chart Panel Syncs"
+        ],
+        "ctaHref": "/contact"
+      },
+      {
+        "id": "svc_branding",
+        "tier": "Branding & Logo",
+        "description": "Modern startup branding, professional vector logo assets and brand guidelines.",
+        "originalPrice": 3999,
+        "offerPrice": 2000,
+        "discountLabel": "50% OFF",
+        "billingType": "Fixed fee",
+        "features": [
+          "Original Vector Responsive Logos",
+          "Figma Spacing & Color Libraries",
+          "Print-ready High-density Packs",
+          "Interactive 3D Brand Book page"
+        ],
+        "ctaHref": "/contact"
+      },
+      {
+        "id": "svc_invitation",
+        "tier": "Invitation Design",
+        "description": "Professional digital invitations, creative event RSVP cards and event branding.",
+        "originalPrice": 2999,
+        "offerPrice": 999,
+        "discountLabel": "66% OFF",
+        "billingType": "Fixed fee",
+        "features": [
+          "Generative Layout Variations",
+          "Custom Typography Wrapping",
+          "Integrated Online RSVP database",
+          "High-res vector PDF exports"
+        ],
+        "ctaHref": "/contact"
+      },
+      {
+        "id": "svc_report",
+        "tier": "Project Report",
+        "description": "Professional technical documentation templates and project specifications compilation.",
+        "originalPrice": 2999,
+        "offerPrice": 1500,
+        "discountLabel": "50% OFF",
+        "billingType": "Fixed fee",
+        "features": [
+          "Standard LaTeX Spec Layouts",
+          "Git Repository Comments Parsing",
+          "Multi-format compiles (PDF/MD)",
+          "Consistent Typography guidelines"
+        ],
+        "ctaHref": "/contact"
+      },
+      {
+        "id": "svc_uiux",
+        "tier": "UI/UX Design",
+        "description": "Modern user experiences, visual wireframes, high-fidelity prototypes and interface spacing maps.",
+        "originalPrice": 14999,
+        "offerPrice": 8999,
+        "discountLabel": "40% OFF",
+        "billingType": "Fixed fee",
+        "features": [
+          "High-fidelity Framer Prototypes",
+          "Responsive Screen Wireframe Flows",
+          "Visual Hierarchy & Spacing guides",
+          "Keyboard Accessibility Audits"
+        ],
+        "ctaHref": "/contact"
+      },
+      {
+        "id": "svc_ml",
+        "tier": "Machine Learning",
+        "description": "Edge computer vision models, predictive analytical forecasting and automation workflows.",
+        "originalPrice": 29999,
+        "offerPrice": 20000,
+        "discountLabel": "33% OFF",
+        "billingType": "Fixed fee",
+        "features": [
+          "YOLO object recognition vision weights",
+          "Low-latency real-time video feeds",
+          "Edge GPU Inference endpoints",
+          "Trained neural weights package files"
+        ],
+        "ctaHref": "/contact"
+      }
+    ],
+    "specialOffers": [
+      "Free Consultation",
+      "Fast Delivery",
+      "10% OFF on Second Project",
+      "Free Technical Support",
+      "Custom Solutions Available"
+    ],
+    "quotationEngineConfig": {
+      "source": "server/database/db.js (DEFAULT_PRICING_CONFIG)",
+      "featuresAddons": [
+        { "id": "feat_auth", "name": "Authentication & Role-Based Access", "price": 2500 },
+        { "id": "feat_payment", "name": "Payment Gateway Integration", "price": 3500 },
+        { "id": "feat_admin", "name": "Admin Management Dashboard", "price": 4500 },
+        { "id": "feat_api", "name": "Third-Party API & Webhook Integrations", "price": 3000 },
+        { "id": "feat_chat", "name": "Real-Time Chat & Notifications", "price": 3000 },
+        { "id": "feat_cloud", "name": "Cloud Deployment & CI/CD Pipeline", "price": 2500 },
+        { "id": "feat_ai_auto", "name": "AI Workflow Automation", "price": 5000 },
+        { "id": "feat_reports", "name": "Custom PDF & Analytics Export", "price": 2000 }
+      ],
+      "optionalServices": [
+        { "id": "opt_express", "name": "Priority Express Delivery", "price": 4000 },
+        { "id": "opt_maintenance", "name": "Extended 6-Month Support & Maintenance", "price": 5000 },
+        { "id": "opt_seo", "name": "SEO & Performance Optimization", "price": 2500 },
+        { "id": "opt_handover", "name": "Full Source Code & Architecture Documentation", "price": 1500 }
+      ],
+      "discounts": [
+        { "id": "disc_bundle", "code": "BUNDLE10", "name": "Multi-Service Bundle (2+ Services)", "type": "percent", "value": 10, "minServices": 2, "autoApply": true },
+        { "id": "disc_startup", "code": "ZENTRIO500", "name": "Startup Launch Offer", "type": "flat", "value": 500, "minServices": 1, "autoApply": false }
+      ],
+      "complexityMultipliers": { "basic": 0, "intermediate": 0.2, "advanced": 0.4 },
+      "perExtraModulePrice": 500,
+      "includedBaseModules": 5,
+      "defaultPaymentMilestones": [
+        { "label": "Initial Advance", "percentage": 40 },
+        { "label": "Development Milestone", "percentage": 30 },
+        { "label": "Final Delivery", "percentage": 30 }
+      ]
+    }
+  },
+  "teamDirectory": [
+    {
+      "id": "w1",
+      "name": "Syed Rashid S",
+      "role": "Co-Founder & CEO",
+      "bio": "Syed Rashid S is Co-Founder & CEO. He has over 2 years of experience leading software architecture teams, scaling Zentrio's technological vision, building robust developer platforms, and aligning client digital transformations with next-generation machine learning infrastructures.",
+      "quote": "The best way to predict the future is to build it with automated intelligence.",
+      "skills": [
+        { "name": "System Architecture", "level": 95 },
+        { "name": "Strategic Leadership", "level": 90 },
+        { "name": "Product Strategy", "level": 88 }
+      ],
+      "details": {
+        "experience": "2 Years",
+        "email": "syedrashid272005@gmail.com",
+        "phone": "N/A",
+        "linkedin": "N/A",
+        "github": "N/A"
+      },
+      "image": "/assets/syed.jpg"
+    },
+    {
+      "id": "w2",
+      "name": "Pushparaj B",
+      "role": "Co-Founder & Computer Vision Lead",
+      "bio": "Specializes in Python and computer vision, low-latency real-time video processing, image detection systems, and web and mobile interfaces.",
+      "quote": "Simplicity is not the absence of clutter, but the presence of premium utility.",
+      "skills": [
+        { "name": "Python", "level": 90 },
+        { "name": "Computer Vision", "level": 85 },
+        { "name": "Frontend & Backend", "level": 93 }
+      ],
+      "details": {
+        "experience": "2+ Years",
+        "email": "pushparajforyou6@gmail.com",
+        "phone": "N/A",
+        "linkedin": "N/A",
+        "github": "N/A"
+      },
+      "image": "/assets/pushparaj.png"
+    },
+    {
+      "id": "w3",
+      "name": "Gowri Sankar V S",
+      "role": "Co-Founder & Engineering Lead",
+      "bio": "Drives full-stack engineering execution, scalable workspace delivery, and production reliability across client engagements.",
+      "quote": "Reliable software comes from clean execution and disciplined engineering.",
+      "skills": [
+        { "name": "Full-Stack Engineering", "level": 92 },
+        { "name": "Delivery Operations", "level": 90 },
+        { "name": "Database Systems", "level": 86 }
+      ],
+      "details": {
+        "experience": "2+ Years",
+        "email": "gxwr143@gmail.com",
+        "phone": "N/A",
+        "linkedin": "N/A",
+        "github": "N/A"
+      },
+      "image": "/assets/gowrisankar.jpeg"
+    },
+    {
+      "id": "w4",
+      "name": "Rishigesh K",
+      "role": "Co-Founder & Lead AI Engineer",
+      "bio": "Specializes in neural network optimizations, large language models, custom RAG workflows, prompt tuning protocols, and deploying high-performance vision models.",
+      "quote": "Well-grounded models turn raw organizational data into dependable decisions.",
+      "skills": [
+        { "name": "Data Analytics", "level": 78 },
+        { "name": "AI & ML", "level": 92 },
+        { "name": "RAG & LLM Architectures", "level": 88 }
+      ],
+      "details": {
+        "experience": "2+ Years",
+        "email": "rishigeshkrishnasamy412@gmail.com",
+        "phone": "6369634756",
+        "linkedin": "linkedin.com/in/rishi-zentrio",
+        "github": "github.com/rishi-zentrio"
+      },
+      "image": "/assets/rishigesh.jpeg"
+    }
+  ],
+  "legalPolicies": {
+    "versionRegistry": {
+      "termsCurrentVersion": "2026-12-01",
+      "termsMinRequiredVersion": "2026-08-01",
+      "privacyCurrentVersion": "2026-12-01",
+      "privacyMinRequiredVersion": "2026-08-01"
+    },
+    "privacyPolicy": {
+      "version": "2026-12-01",
+      "lastUpdated": "2026-12-01",
+      "governingLaws": ["India DPDP Act, 2023", "DPDP Rules, 2025", "Information Technology Act, 2000"],
+      "contactEmail": "zentrio3.contact@gmail.com",
+      "sectionsCount": 24,
+      "sections": [
+        "1. Introduction",
+        "2. Information We May Collect",
+        "3. Information You Provide",
+        "4. Information Collected Automatically",
+        "5. Information Generated Through Use",
+        "6. How We Use Information",
+        "7. Legal Basis for Processing",
+        "8. Cookies & Similar Technologies",
+        "9. Analytics & Third-Party Tech",
+        "10. AI & Automated Technologies",
+        "11. How We Share Information",
+        "12. Service Providers",
+        "13. Legal Requirements",
+        "14. Business Transfers",
+        "15. Data Security & Breach Handling",
+        "16. Data Retention",
+        "17. Your Privacy Rights",
+        "18. Children's Privacy",
+        "19. International Data Processing",
+        "20. Third-Party Websites & Services",
+        "21. Product-Specific Policies",
+        "22. Changes to This Privacy Policy",
+        "23. Contact Us",
+        "24. Governing Law"
+      ]
+    },
+    "termsOfService": {
+      "version": "2026-12-01",
+      "lastUpdated": "2026-12-01",
+      "governingLaws": ["Laws of India", "Information Technology Act, 2000", "Indian Contract Act, 1872", "DPDP Act, 2023"],
+      "contactEmail": "zentrio3.contact@gmail.com",
+      "sections": [
+        "1. Introduction",
+        "2. Definitions",
+        "3. Eligibility",
+        "4. Account Registration",
+        "4A. Client & Worker Responsibilities",
+        "4B. Project Assignment & Delivery",
+        "5. Acceptable Use",
+        "6. User Content",
+        "7. License to User Content",
+        "8. Intellectual Property",
+        "9. Feedback",
+        "10. AI & Automated Features",
+        "11. Third-Party Services",
+        "12. Service Availability",
+        "13. Changes to Products & Services",
+        "14. Payments and Purchases",
+        "15. Refunds and Cancellation",
+        "16. Free Services & Beta Features",
+        "17. Disclaimers",
+        "18. Limitation of Liability",
+        "19. Indemnification",
+        "20. Suspension and Termination",
+        "21. Privacy",
+        "22. Security",
+        "23. Governing Law",
+        "24. Changes to These Terms",
+        "25. Severability",
+        "26. Entire Agreement",
+        "27. Contact Us"
+      ]
+    },
+    "refundPolicy": {
+      "lastUpdated": "2026-08-01",
+      "contactEmail": "zentriotechnology3@gmail.com",
+      "paymentProcessor": "Razorpay",
+      "eligibilityTable": [
+        { "scenario": "Duplicate payment charged accidentally", "status": "Full Refund", "timeline": "5–7 business days" },
+        { "scenario": "Service not started within 7 days of payment", "status": "Full Refund", "timeline": "5–7 business days" },
+        { "scenario": "Request raised within 48 hours of payment, work not started", "status": "Full Refund", "timeline": "5–7 business days" },
+        { "scenario": "Work partially completed (less than 30%)", "status": "Partial Refund (up to 70%)", "timeline": "7–10 business days" },
+        { "scenario": "Work partially completed (30%–70%)", "status": "Partial Refund (negotiated)", "timeline": "7–10 business days" },
+        { "scenario": "Work more than 70% complete", "status": "No Refund", "timeline": "N/A" },
+        { "scenario": "Final deliverables accepted by client", "status": "No Refund", "timeline": "N/A" },
+        { "scenario": "Cancellation requested after 7 days of payment", "status": "No Refund", "timeline": "N/A" },
+        { "scenario": "Payment gateway error / technical failure", "status": "Full Refund", "timeline": "3–5 business days" }
+      ],
+      "processingTimelines": {
+        "upiOrNetBanking": "3–5 business days",
+        "creditOrDebitCard": "5–7 business days",
+        "wallets": "1–3 business days"
+      }
+    },
+    "cookieConsent": {
+      "storageKey": "zentrio_cookie_consent",
+      "version": "1.0",
+      "maxAgeDays": 180,
+      "categories": {
+        "necessary": { "required": true },
+        "analytics": { "cookies": ["_ga", "_gid", "_gat", "_clck", "_clsk", "zentrio_analytics"] },
+        "marketing": { "cookies": ["_fbp", "_fbc", "_gcl_au", "zentrio_marketing"] }
+      }
+    }
+  },
+  "publicityAssets": {
+    "page": "/publicity",
+    "instagramPostImage": "/publicity/images/instagram_post_banner.jpg",
+    "instagramReelCover": "/publicity/video/instagram_reel_cover.jpg",
+    "reelStoryboard": [
+      { "time": "0.0 - 2.5s", "title": "Hook Scene", "desc": "Fast cuts of glowing code. \"Stop building boring software.\"" },
+      { "time": "2.5 - 5.0s", "title": "Focus Shift", "desc": "Developer hands typing code. \"Let's build intelligence.\"" },
+      { "time": "5.0 - 10.0s", "title": "Core Messaging", "desc": "Visual custom dashboard. \"Custom AI modules & database scaling.\"" },
+      { "time": "10.0 - 15.0s", "title": "The Engineering Core", "desc": "Rishi, Pushpa, and Syed profiles. \"AI algorithms & Flutter apps.\"" }
+    ]
+  },
+  "apiContracts": [
+    { "endpoint": "GET /api/auth/me", "purpose": "Check current session for navbar state" },
+    { "endpoint": "GET /api/auth/csrf-token", "purpose": "Fetch CSRF double-submit cookie/token" },
+    { "endpoint": "POST /api/auth/logout", "purpose": "Log out user with X-CSRF-Token header" },
+    { "endpoint": "POST /api/subscribe", "purpose": "Newsletter subscription ({ email })" },
+    { "endpoint": "POST /api/contact", "purpose": "Contact inquiry submission ({ name, email, message })" },
+    { "endpoint": "GET /api/feedback", "purpose": "List all submitted client reviews" },
+    { "endpoint": "POST /api/feedback", "purpose": "Submit client review ({ name, email, rating, comment })" },
+    { "endpoint": "POST /api/chat", "purpose": "Public website chatbot assistant query ({ query })" },
+    { "endpoint": "GET /sitemap.xml", "purpose": "Dynamic XML sitemap" },
+    { "endpoint": "GET /robots.txt", "purpose": "Dynamic robots.txt" }
+  ],
+  "assetsInventory": {
+    "canonicalLocalMedia": [
+      "/LOGOO.png (logo)",
+      "/background-video.mp4",
+      "/assets/hero-animation.webm",
+      "/assets/proper_animated_video-Picsart-BackgroundRemover.webm",
+      "/assets/mobile_app.jpg",
+      "/assets/robot-auth-bg.webp",
+      "/assets/robot-auth-bg.jpg",
+      "/assets/syed.jpg",
+      "/assets/gowrisankar.jpeg",
+      "/assets/pushparaj.png",
+      "/assets/rishigesh.jpeg",
+      "/publicity/images/instagram_post_banner.jpg",
+      "/publicity/video/instagram_reel_cover.jpg"
+    ],
+    "externalImageUrls": [
+      "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1531747118685-ca8fa6e08806?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1541462608143-67571c6738dd?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80"
+    ]
+  },
+  "dataCleanupFlagsBeforeMigration": [
+    "Unify canonical domain (zentrio.ai vs zentrio-3.vercel.app) and official email (zentrio3.contact@gmail.com vs zentriotechnology3@gmail.com; team uses real Gmail addresses).",
+    "Replace dummy phone numbers (+1 (555) 234-5678, +1 (555) 456-7890) and empty '#' social links (Discord, Reddit, GitHub, member LinkedIn/GitHub).",
+    "Resolve team inconsistencies: all 4 members have 'Co-Founder & CEO', Gowri Sankar has 'N/A' fields & empty skills, and chatbot omits Gowri Sankar.",
+    "Resolve stats contradiction: '15+ Projects Done' vs 'scaled to over 80 clients' in timeline.",
+    "Update chatbot KB (chatbot.js & server/routes/chat.js): remove stale references to MongoDB/Mongoose (backend uses Firebase Firestore) and legacy names (ethan/sophia/marcus).",
+    "Replace client-side-only newsletter handler on pricing/project/contact/feedback footers with the real POST /api/subscribe call used on index.html.",
+    "Fill '[Owner Confirmation Required]' placeholders in Privacy Policy (Grievance Officer & jurisdiction city) and Terms of Service (legal entity, CIN/GSTIN, physical address, jurisdiction city).",
+    "Decide whether guest clicks on /signup, /contact, and /feedback should actually be blocked by the login modal (currently initLoginInterceptor in app.js intercepts them).",
+    "Host external Unsplash images locally so portfolio/contact images don't rely on third-party CDN availability."
+  ]
+}

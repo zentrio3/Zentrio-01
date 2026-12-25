@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { FeedbackIsland } from '../components/FeedbackIsland';
+---
+
+<BaseLayout
+  title="Zentrio | Client Feedback & Reviews"
+  description="Browse verified client reviews or share feedback on your engineering engagement with Zentrio."
+  canonicalPath="/feedback"
+>
+  <section class="border-b border-slate-200 bg-slate-50 py-14">
+    <div class="enterprise-container">
+      <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Client Reviews</span>
+      <h1 class="mt-2 font-heading text-3xl font-extrabold text-slate-950 sm:text-4xl">
+        Client Feedback
+      </h1>
+      <p class="mt-3 max-w-2xl text-base text-slate-600">
+        Read experiences shared by partner teams or leave a review for your completed project.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white py-14">
+    <div class="enterprise-container">
+      <FeedbackIsland client:load />
+    </div>
+  </section>
+</BaseLayout>

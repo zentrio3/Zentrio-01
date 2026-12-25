@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zentrio 3-Block Logo — Standalone 3D Viewer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #070d1a; color: #f0f5ff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+    #hud {
+      position: fixed; top: 16px; left: 16px; z-index: 10;
+      background: rgba(11, 14, 20, 0.86); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 14px;
+      padding: 14px 16px; max-width: 355px; font-size: 13px; line-height: 1.45;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    #hud h1 { font-size: 15px; color: #ffffff; margin-bottom: 3px; letter-spacing: 0.02em; }
+    #hud .sub { color: #9fb0c7; font-size: 12px; }
+    #hud .section { margin-top: 10px; font-size: 11px; color: #8fa3bf; text-transform: uppercase; letter-spacing: 0.06em; }
+    #hud .controls { margin-top: 5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    #hud button {
+      background: #141a24; color: #f0f5ff; border: 1px solid #2b3648;
+      border-radius: 7px; padding: 5px 10px; cursor: pointer; font-size: 12px;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;
+    }
+    #hud button:hover, #hud button.active {
+      border-color: #ffffff; color: #ffffff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+    }
+    #hud button.primary {
+      background: #1e2838; border-color: rgba(255, 255, 255, 0.55); font-weight: 600;
+    }
+    input[type="color"] {
+      width: 28px; height: 26px; border: 1px solid #2b3648; border-radius: 6px;
+      background: transparent; cursor: pointer; padding: 0;
+    }
+    #status { margin-top: 9px; color: #9fb3c8; font-size: 11.5px; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <h1>Zentrio 3-Block Logo — 3D Master</h1>
+    <div class="sub">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+
+    <div class="section">Perspective Views</div>
+    <div class="controls">
+      <button id="view-front" class="primary active">Front</button>
+      <button id="view-back">Back</button>
+      <button id="view-34">3/4 Hero</button>
+      <button id="view-side">Side Edge</button>
+      <button id="view-top">Top Angle</button>
+    </div>
+
+    <div class="section">Finish Presets</div>
+    <div class="controls">
+      <button id="preset-obsidian" class="active">Obsidian Concept</button>
+      <button id="preset-white">Pearl White</button>
+      <button id="preset-titanium">Brushed Titanium</button>
+    </div>
+
+    <div class="section">Live Colors &amp; Inspection</div>
+    <div class="controls">
+      <span style="font-size:11.5px;color:#b8c7dc;">Blocks</span>
+      <input id="col-block" type="color" value="#141922" title="Solid Block Color" />
+      <span style="font-size:11.5px;color:#b8c7dc;">Crease</span>
+      <input id="col-crease" type="color" value="#ff7a1a" title="Glowing Ridge Color" />
+      <button id="btn-explode">Explode Blocks</button>
+      <button id="btn-wire">Wireframe</button>
+      <button id="btn-rotate">Turntable: Off</button>
+      <button id="btn-reset">Reset Cam</button>
+    </div>
+    <div id="status">Loading Zentrio_Logo_Viewer.glb...</div>
+  </div>
+
+  <!-- Offline file:// bundle (no HTTP server required) -->
+  <script src="./exports/zentrio_logo_glb_data.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const statusEl = document.getElementById('status');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#070d1a');
+
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.05, 50);
+    camera.position.set(0.0, 0.04, 1.65);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    document.body.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.38;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.autoRotate = false;
+    controls.autoRotateSpeed = 1.2;
+
+    // 360-degree multi-angle lighting so Front, Side Bevels, and Backside facets have clean tonal shade gradients
+    scene.add(new THREE.AmbientLight('#d8e4f5', 0.65));
+    const key = new THREE.DirectionalLight('#ffffff', 1.20);
+    key.position.set(-1.2, 1.5, 1.9);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight('#c8daf2', 0.85);
+    fill.position.set(1.6, 0.3, 1.4);
+    scene.add(fill);
+    const bottomFill = new THREE.DirectionalLight('#9ab4d8', 0.85);
+    bottomFill.position.set(0.1, -1.6, 1.2);
+    scene.add(bottomFill);
+    const backKey = new THREE.DirectionalLight('#ffffff', 1.25);
+    backKey.position.set(1.2, 1.4, -1.9);
+    scene.add(backKey);
+    const backFill = new THREE.DirectionalLight('#9ab4d8', 0.85);
+    backFill.position.set(-1.3, -1.0, -1.5);
+    scene.add(backFill);
+
+    const grid = new THREE.GridHelper(3, 24, '#273854', '#101929');
+    grid.position.y = -0.45;
+    scene.add(grid);
+
+    let rootModel = null;
+    let wireframeOn = false;
+    let exploded = false;
+    let centerPos = new THREE.Vector3(0, 0, 0);
+    const restPos = new Map();
+    const explodeOffset = new Map();
+    const blockMats = [];
+    const creaseMats = [];
+
+    const camTargetPos = new THREE.Vector3(0, 0.04, 1.92);
+    const lookTargetPos = new THREE.Vector3(-0.10, 0, 0);
+    let camLerpActive = false;
+
+    const params = new URLSearchParams(window.location.search);
+    const demoMode = params.get('demo') || '';
+
+    function setCameraView(name, instant = false) {
+      for (const id of ['view-front', 'view-back', 'view-34', 'view-side', 'view-top']) {
+        document.getElementById(id).classList.toggle('active', id === 'view-' + name);
+      }
+      if (name === 'back') {
+        lookTargetPos.set(centerPos.x + 0.12, centerPos.y, centerPos.z);
+        camTargetPos.set(centerPos.x + 0.12, centerPos.y + 0.04, centerPos.z - 1.98);
+      } else {
+        lookTargetPos.set(centerPos.x - 0.12, centerPos.y, centerPos.z);
+        if (name === 'front') camTargetPos.set(centerPos.x - 0.12, centerPos.y + 0.02, centerPos.z + 1.98);
+        else if (name === '34') camTargetPos.set(centerPos.x - 1.15, centerPos.y + 0.38, centerPos.z + 1.88);
+        else if (name === 'side') camTargetPos.set(centerPos.x + 1.88, centerPos.y + 0.14, centerPos.z + 0.52);
+        else if (name === 'top') camTargetPos.set(centerPos.x + 0.16, centerPos.y + 1.38, centerPos.z + 1.25);
+      }
+
+      if (instant) {
+        camera.position.copy(camTargetPos);
+        controls.target.copy(lookTargetPos);
+        controls.update();
+        camLerpActive = false;
+      } else {
+        camLerpActive = true;
+      }
+    }
+
+    function applyColors(blockHex, creaseHex, glowStrength, metalVal, roughVal, specVal, presetId) {
+      document.getElementById('col-block').value = blockHex;
+      document.getElementById('col-crease').value = creaseHex;
+      for (const id of ['preset-white', 'preset-obsidian', 'preset-titanium']) {
+        document.getElementById(id).classList.toggle('active', id === presetId);
+      }
+      const bc = new THREE.Color(blockHex);
+      const cc = new THREE.Color(creaseHex);
+      blockMats.forEach(m => {
+        m.color.copy(bc);
+        if (metalVal !== null) m.metalness = metalVal;
+        if (roughVal !== null) m.roughness = roughVal;
+        if (specVal !== null) m.specularIntensity = specVal;
+        m.needsUpdate = true;
+      });
+      creaseMats.forEach(m => {
+        m.color.copy(cc);
+        m.emissive.copy(cc);
+        if (glowStrength !== null) m.emissiveIntensity = glowStrength;
+        m.needsUpdate = true;
+      });
+    }
+
+    function mountGltf(gltf, sourceLabel) {
+      if (rootModel) scene.remove(rootModel);
+      rootModel = gltf.scene;
+      scene.add(rootModel);
+      blockMats.length = 0;
+      creaseMats.length = 0;
+      restPos.clear();
+      explodeOffset.clear();
+
+      let meshes = 0;
+      rootModel.traverse((o) => {
+        if (!o.isMesh) return;
+        meshes++;
+        restPos.set(o, o.position.clone());
+        // Separate the 3 solid blocks + their attached creases radially when Explode is toggled
+        const off = new THREE.Vector3(0, 0, 0);
+        if (o.name.includes('01_TopHook')) off.set(0.0, 0.14, 0.04);
+        else if (o.name.includes('02_LeftBlade')) off.set(-0.14, -0.10, 0.02);
+        else if (o.name.includes('03_RightWing')) off.set(0.14, -0.10, 0.06);
+        explodeOffset.set(o, off);
+
+        if (o.material) {
+          if (o.name.includes('Crease') || o.material.name.includes('Crease')) {
+            creaseMats.push(o.material);
+          } else {
+            o.material.anisotropy = 0.0;
+            o.material.roughness = 0.28;
+            o.material.metalness = 0.22;
+            if (o.material.specularColor) o.material.specularColor.set('#ffffff');
+            o.material.specularIntensity = 0.50;
+            o.material.needsUpdate = true;
+            blockMats.push(o.material);
+          }
+        }
+      });
+
+      const box = new THREE.Box3().setFromObject(rootModel);
+      const size = box.getSize(new THREE.Vector3());
+      centerPos.copy(box.getCenter(new THREE.Vector3()));
+      grid.position.y = box.min.y - 0.14;
+
+      if (demoMode === 'white') {
+        applyColors('#edf2fa', '#f6faff', 2.0, 0.22, 0.30, 0.45, 'preset-white');
+        setCameraView('front', true);
+      } else if (demoMode === 'back') {
+        applyColors('#141922', '#ff7a1a', 2.4, 0.52, 0.42, 0.32, 'preset-obsidian');
+        setCameraView('back', true);
+      } else if (demoMode === 'side') {
+        applyColors('#141922', '#ff7a1a', 2.4, 0.52, 0.42, 0.32, 'preset-obsidian');
+        setCameraView('side', true);
+      } else if (demoMode === 'explode') {
+        exploded = true;
+        document.getElementById('btn-explode').classList.add('active');
+        applyColors('#141922', '#ff7a1a', 2.4, 0.52, 0.42, 0.32, 'preset-obsidian');
+        setCameraView('34', true);
+      } else {
+        // Default showcase: Obsidian Concept with glowing ridges & wide beveled edge shade
+        applyColors('#141922', '#ff7a1a', 2.4, 0.52, 0.42, 0.32, 'preset-obsidian');
+        setCameraView('front', true);
+      }
+
+      statusEl.textContent = `Loaded ${meshes} meshes (${size.x.toFixed(2)}m × ${size.y.toFixed(2)}m × ${size.z.toFixed(2)}m) via ${sourceLabel}.`;
+    }
+
+    function decodeBase64ToArrayBuffer(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    const loader = new GLTFLoader();
+    if (window.location.protocol !== 'file:') {
+      loader.load(
+        './exports/Zentrio_Logo_Viewer.glb',
+        (gltf) => mountGltf(gltf, 'HTTP fetch'),
+        undefined,
+        () => {
+          if (window.ZENTRIO_LOGO_GLB_B64) {
+            loader.parse(decodeBase64ToArrayBuffer(window.ZENTRIO_LOGO_GLB_B64), '', (g) => mountGltf(g, 'embedded fallback'));
+          }
+        }
+      );
+    } else if (window.ZENTRIO_LOGO_GLB_B64) {
+      loader.parse(decodeBase64ToArrayBuffer(window.ZENTRIO_LOGO_GLB_B64), '', (g) => mountGltf(g, 'offline file:// bundle'));
+    }
+
+    // View buttons
+    document.getElementById('view-front').onclick = () => setCameraView('front');
+    document.getElementById('view-back').onclick = () => setCameraView('back');
+    document.getElementById('view-34').onclick = () => setCameraView('34');
+    document.getElementById('view-side').onclick = () => setCameraView('side');
+    document.getElementById('view-top').onclick = () => setCameraView('top');
+
+    // Preset buttons
+    document.getElementById('preset-obsidian').onclick = () => applyColors('#141922', '#ff7a1a', 2.4, 0.52, 0.42, 0.32, 'preset-obsidian');
+    document.getElementById('preset-white').onclick = () => applyColors('#edf2fa', '#f6faff', 2.0, 0.22, 0.30, 0.45, 'preset-white');
+    document.getElementById('preset-titanium').onclick = () => applyColors('#4f5c70', '#dceeff', 2.2, 0.58, 0.32, 0.38, 'preset-titanium');
+
+    // Live pickers & inspection controls
+    document.getElementById('col-block').oninput = (ev) => applyColors(ev.target.value, document.getElementById('col-crease').value, null, null, null, null, '');
+    document.getElementById('col-crease').oninput = (ev) => applyColors(document.getElementById('col-block').value, ev.target.value, null, null, null, null, '');
+    document.getElementById('btn-explode').onclick = (e) => {
+      exploded = !exploded;
+      e.target.classList.toggle('active', exploded);
+    };
+    document.getElementById('btn-wire').onclick = (e) => {
+      wireframeOn = !wireframeOn;
+      e.target.classList.toggle('active', wireframeOn);
+      if (rootModel) rootModel.traverse((o) => { if (o.isMesh && o.material) o.material.wireframe = wireframeOn; });
+    };
+    document.getElementById('btn-rotate').onclick = (e) => {
+      controls.autoRotate = !controls.autoRotate;
+      e.target.classList.toggle('active', controls.autoRotate);
+      e.target.textContent = `Turntable: ${controls.autoRotate ? 'On' : 'Off'}`;
+    };
+    document.getElementById('btn-reset').onclick = () => {
+      exploded = false;
+      document.getElementById('btn-explode').classList.remove('active');
+      setCameraView('front');
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const _vTarget = new THREE.Vector3();
+    function animate() {
+      requestAnimationFrame(animate);
+      if (camLerpActive) {
+        camera.position.lerp(camTargetPos, 0.14);
+        controls.target.lerp(lookTargetPos, 0.14);
+        if (camera.position.distanceTo(camTargetPos) < 0.005) camLerpActive = false;
+      }
+      if (rootModel) {
+        for (const [obj, rp] of restPos.entries()) {
+          _vTarget.copy(rp);
+          if (exploded) _vTarget.add(explodeOffset.get(obj));
+          obj.position.lerp(_vTarget, demoMode === 'explode' ? 1.0 : 0.14);
+        }
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

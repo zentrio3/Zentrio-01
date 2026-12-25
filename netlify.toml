@@ -1,0 +1,97 @@
+[build]
+  command = "npm run build"
+  publish = "apps/web/dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/privacy-policy"
+  to = "/privacy/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms-of-service"
+  to = "/terms/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/login"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/signup"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/register"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/client-login"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/worker-login"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin-login"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/client-register"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/google-register"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/portal-selector"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/reset-password"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/verify-email"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/portal/*"
+  to = "/portal/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/client/*"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/worker/*"
+  to = "/admin/index.html"
+  status = 200

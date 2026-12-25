@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ContactDirectoryIsland } from '../components/ContactDirectoryIsland';
+import { TEAM_MEMBERS, SITE_INFO } from '../data/site';
+---
+
+<BaseLayout
+  title="Zentrio | Contact & Engineering Leadership"
+  description="Connect directly with Zentrio's founding engineering leadership or request a scoped architecture review and project quote."
+  canonicalPath="/contact"
+>
+  {/* High-Visibility Architectural Studio Header */}
+  <section class="studio-reticle-bg relative overflow-hidden border-b border-slate-200/90 py-14 sm:py-16">
+    <div class="enterprise-container relative z-10">
+      <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-3.5 py-1 shadow-2xs backdrop-blur-xs">
+            <img src="/zentrio-mark.png" alt="" class="h-3.5 w-auto object-contain" />
+            <span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#ff7a1a]">
+              Contact &amp; Founding Collective
+            </span>
+          </div>
+          <h1 class="mt-4 font-heading text-3xl font-extrabold tracking-[-0.03em] text-[#141922] sm:text-5xl sm:leading-[1.08]">
+            Direct Access to Zentrio Engineering.
+          </h1>
+          <p class="mt-3.5 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            Every system we ship is architected and led directly by our four founding engineers. Inspect their specialties or send specifications for a 24-hour technical assessment.
+          </p>
+        </div>
+
+        {/* High-Visibility Response & Delivery Strip */}
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:w-auto lg:shrink-0">
+          <div class="rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3.5 shadow-2xs">
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              Response SLA
+            </div>
+            <div class="mt-1 font-heading text-base font-extrabold text-[#141922]">
+              &lt; 24 Hours
+            </div>
+          </div>
+          <div class="rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3.5 shadow-2xs">
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              MVP Kickoff
+            </div>
+            <div class="mt-1 font-heading text-base font-extrabold text-[#ff7a1a]">
+              7–14 Days
+            </div>
+          </div>
+          <div class="col-span-2 rounded-2xl border border-slate-200/90 bg-[#141922] px-4 py-3.5 text-white shadow-sm sm:col-span-1">
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              Leadership
+            </div>
+            <div class="mt-1 font-heading text-base font-extrabold text-white">
+              4 Co-Founders
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Unified Leadership Grid + Architectural Contact Studio */}
+  <section class="bg-[#f8fafc] py-12 sm:py-16">
+    <div class="enterprise-container">
+      <ContactDirectoryIsland
+        members={TEAM_MEMBERS}
+        contactEmail={SITE_INFO.contactEmail}
+        supportEmail={SITE_INFO.supportEmail}
+        location={SITE_INFO.location}
+        socials={SITE_INFO.socials}
+        client:load
+      />
+    </div>
+  </section>
+</BaseLayout>

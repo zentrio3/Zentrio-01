@@ -1,0 +1,96 @@
+{
+  "version": 2,
+  "buildCommand": "npm run build",
+  "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{apps/web/dist/**,server/**,database/**}"
+    }
+  },
+  "headers": [
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
+    },
+    {
+      "source": "/version.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/site.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/browserconfig.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(html)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(projects|pricing|contact|feedback|privacy|terms|refund-policy|portal|admin|client|worker)(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(png|jpg|jpeg|webp|svg|ico)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/sitemap.xml", "destination": "/api/index.js" },
+    { "source": "/robots.txt", "destination": "/api/index.js" },
+    { "source": "/admin/payments", "destination": "/api/index.js" },
+    { "source": "/admin/revenue", "destination": "/api/index.js" },
+    { "source": "/admin/refunds", "destination": "/api/index.js" },
+    { "source": "/admin/subscriptions", "destination": "/api/index.js" },
+    { "source": "/privacy-policy", "destination": "/privacy/index.html" },
+    { "source": "/terms-of-service", "destination": "/terms/index.html" },
+    { "source": "/login", "destination": "/portal/index.html" },
+    { "source": "/signup", "destination": "/portal/index.html" },
+    { "source": "/register", "destination": "/portal/index.html" },
+    { "source": "/client-login", "destination": "/portal/index.html" },
+    { "source": "/worker-login", "destination": "/portal/index.html" },
+    { "source": "/admin-login", "destination": "/portal/index.html" },
+    { "source": "/client-register", "destination": "/portal/index.html" },
+    { "source": "/google-register", "destination": "/portal/index.html" },
+    { "source": "/portal-selector", "destination": "/portal/index.html" },
+    { "source": "/reset-password", "destination": "/portal/index.html" },
+    { "source": "/verify-email", "destination": "/portal/index.html" },
+    { "source": "/portal/(.*)", "destination": "/portal/index.html" },
+    { "source": "/admin/(.*)", "destination": "/admin/index.html" },
+    { "source": "/client/(.*)", "destination": "/admin/index.html" },
+    { "source": "/worker/(.*)", "destination": "/admin/index.html" }
+  ]
+}

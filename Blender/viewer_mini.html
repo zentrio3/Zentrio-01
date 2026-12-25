@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zentrio Mini 2.0 — Levitating Stealth &amp; Custom Flat Visor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #070d1a; color: #f0f5ff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+    #hud {
+      position: fixed; top: 14px; left: 14px; z-index: 10;
+      background: rgba(11, 14, 20, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px;
+      padding: 13px 15px; max-width: 375px; font-size: 13px; line-height: 1.42;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58);
+      max-height: calc(100vh - 28px); overflow-y: auto;
+    }
+    #hud h1 { font-size: 15px; color: #ffffff; margin-bottom: 2px; letter-spacing: 0.02em; }
+    #hud .sub { color: #9fb0c7; font-size: 11.5px; }
+    #hud .section { margin-top: 9px; font-size: 10.5px; color: #8fa3bf; text-transform: uppercase; letter-spacing: 0.06em; }
+    #hud .controls { margin-top: 5px; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    #hud button, #hud label {
+      background: #141a24; color: #f0f5ff; border: 1px solid #2b3648;
+      border-radius: 7px; padding: 4px 9px; cursor: pointer; font-size: 11.5px;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;
+    }
+    #hud button:hover, #hud label:hover, #hud button.active {
+      border-color: #ffffff; color: #ffffff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.24);
+    }
+    #hud button.primary {
+      background: #1e2838; border-color: rgba(255, 255, 255, 0.55); font-weight: 600;
+    }
+    input[type="file"] { display: none; }
+    input[type="color"] {
+      width: 26px; height: 24px; border: 1px solid #2b3648; border-radius: 6px;
+      background: transparent; cursor: pointer; padding: 0;
+    }
+    input[type="text"] {
+      flex: 1; min-width: 150px; background: #0d121b; color: #f0f5ff;
+      border: 1px solid #2b3648; border-radius: 7px; padding: 5px 8px;
+      font-size: 12px; outline: none;
+    }
+    input[type="text"]:focus { border-color: #9dc5ff; }
+    #status { margin-top: 8px; color: #9fb3c8; font-size: 11px; word-break: break-word; }
+
+    #speech-bubble {
+      position: fixed; z-index: 9; pointer-events: none;
+      background: rgba(14, 20, 32, 0.92); color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px; padding: 8px 16px; font-size: 16px; font-weight: 600;
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.28);
+      transform: translate(-50%, -100%); opacity: 0; transition: opacity 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <h1>Zentrio Mini 2.0 — Levitating Stealth</h1>
+    <div class="sub">Magnetic floating joints · Flat OLED visor · Cursor head tracking</div>
+
+    <div class="section">Robot Actions &amp; Levitation</div>
+    <div class="controls">
+      <button id="act-hi" class="primary">Say Hii! 👋</button>
+      <button id="act-nod">Nod Yes</button>
+      <button id="act-think">Thinking</button>
+      <button id="act-idle" class="active">Idle</button>
+      <button id="btn-cursor" class="active">Cursor Look: On</button>
+      <button id="btn-hover" class="active">Levitation: On</button>
+    </div>
+
+    <div class="section">Flat Face Display Presets</div>
+    <div class="controls">
+      <button id="expr-happy" class="active">Happy (^^)</button>
+      <button id="expr-heart">Love (♥)</button>
+      <button id="expr-cool">Cool (— —)</button>
+      <button id="expr-wink">Wink (;)</button>
+      <button id="expr-neutral">Focus (o o)</button>
+      <button id="expr-hud">Cyber HUD</button>
+    </div>
+
+    <div class="section">Flat Visor Customization</div>
+    <div class="controls">
+      <button id="style-smooth" class="active">Style: Smooth</button>
+      <button id="style-pixel">Dot Matrix</button>
+      <button id="style-mesh">3D LED</button>
+      <button id="btn-hud-frame" class="active">HUD Frame</button>
+    </div>
+    <div class="controls">
+      <input id="face-text" type="text" maxlength="20" placeholder="Custom visor text (e.g. ZENTRIO)" />
+      <span style="font-size:11px;color:#b8c7dc;">Face</span>
+      <input id="col-face" type="color" value="#f6faff" title="Flat OLED Expression & Text Color" />
+      <label for="face-img-input">Upload PNG</label>
+      <input id="face-img-input" type="file" accept="image/*" />
+    </div>
+
+    <div class="section">Armor Colors &amp; Camera</div>
+    <div class="controls">
+      <span style="font-size:11px;color:#b8c7dc;">Armor</span>
+      <input id="col-body" type="color" value="#0a0d13" title="Armor Color" />
+      <span style="font-size:11px;color:#b8c7dc;">Neon</span>
+      <input id="col-neon" type="color" value="#ecf4ff" title="Neon Coil & Edge Color" />
+      <button id="btn-wire">Wireframe</button>
+      <button id="btn-rotate">Orbit: Off</button>
+      <button id="btn-reset">Reset Cam</button>
+    </div>
+    <div id="status">Loading Zentrio_Mini_Viewer.glb...</div>
+  </div>
+
+  <div id="speech-bubble">Hii! 👋</div>
+
+  <!-- Offline file:// bundle (no HTTP server required) -->
+  <script src="./exports/zentrio_mini_glb_data.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const statusEl = document.getElementById('status');
+    const bubbleEl = document.getElementById('speech-bubble');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#070d1a');
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 50);
+    camera.position.set(0.0, 0.66, 1.80);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    document.body.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.85;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0.56, 0);
+    controls.enableDamping = true;
+    controls.autoRotate = false;
+    controls.autoRotateSpeed = 0.9;
+
+    scene.add(new THREE.AmbientLight('#dce8ff', 0.45));
+    const key = new THREE.DirectionalLight('#ffffff', 2.3);
+    key.position.set(-1.5, 2.2, 2.2);
+    scene.add(key);
+    const rimL = new THREE.DirectionalLight('#e8f2ff', 2.0);
+    rimL.position.set(-1.6, 1.3, -1.6);
+    scene.add(rimL);
+    const rimR = new THREE.DirectionalLight('#c4d8ff', 1.8);
+    rimR.position.set(1.6, 1.2, -1.6);
+    scene.add(rimR);
+
+    scene.add(new THREE.GridHelper(3, 20, '#273854', '#101929'));
+
+    // Ground Magnetic Anti-Gravity Floor Halos beneath each levitating boot
+    const floorHalos = [];
+    for (const sx of [-0.118, 0.118]) {
+      const ringGeo = new THREE.RingGeometry(0.042, 0.068, 40);
+      const ringMat = new THREE.MeshBasicMaterial({ color: '#d8eaff', transparent: true, opacity: 0.48, side: THREE.DoubleSide });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(sx, 0.002, -0.015);
+      scene.add(ring);
+      floorHalos.push(ring);
+    }
+
+    const draco = new DRACOLoader();
+    draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(draco);
+
+    let rootModel = null;
+    let wireframeOn = false;
+    let cursorLookOn = true;
+    let levitationOn = true;
+    let defaultCenter = new THREE.Vector3(0, 0.56, 0);
+    let defaultCamPos = new THREE.Vector3(0.0, 0.66, 1.80);
+    let oledMesh = null;
+    const exprGroups = { happy: [], neutral: [], wink: [], hudCorners: [] };
+    const bones = {};
+    const restQuats = {};
+    const restPos = {};
+    const restWorldDirs = {};
+    const restWorldQuats = {};
+    const parentRestWorldQuats = {};
+
+    // Dynamic 1024x640 Flat Visor Canvas Studio
+    const faceCanvas = document.createElement('canvas');
+    faceCanvas.width = 1024;
+    faceCanvas.height = 640;
+    const fCtx = faceCanvas.getContext('2d');
+    const faceCanvasTex = new THREE.CanvasTexture(faceCanvas);
+    faceCanvasTex.colorSpace = THREE.SRGBColorSpace;
+    faceCanvasTex.flipY = false;
+
+    let currentExpr = 'happy';
+    let currentStyle = 'smooth'; // 'smooth' | 'pixel' | 'mesh'
+    let hudFrameOn = true;
+    let customImgActive = false;
+    let customFaceText = '';
+    let faceHexColor = '#f6faff';
+
+    const params = new URLSearchParams(window.location.search);
+    const demoMode = params.get('demo') || '';
+    const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+    if (demoMode === 'look') {
+      mouse.x = mouse.sx = 0.85;
+      mouse.y = mouse.sy = 0.45;
+    } else if (demoMode === 'hi') {
+      mouse.x = mouse.sx = -0.35;
+      mouse.y = mouse.sy = 0.25;
+    }
+    window.addEventListener('pointermove', (e) => {
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    });
+
+    let activeAction = 'idle';
+    let actionStart = 0;
+
+    function showBubble(text, show) {
+      bubbleEl.textContent = text;
+      bubbleEl.style.opacity = show ? '1' : '0';
+    }
+
+    function drawFlatFaceCanvas() {
+      if (!oledMesh || customImgActive || currentStyle === 'mesh') return;
+      const W = faceCanvas.width;
+      const H = faceCanvas.height;
+      fCtx.fillStyle = '#020409';
+      fCtx.fillRect(0, 0, W, H);
+
+      // Subtle OLED scanline grid in dot-matrix or HUD mode
+      if (currentStyle === 'pixel' || currentExpr === 'hud') {
+        fCtx.strokeStyle = 'rgba(255,255,255,0.045)';
+        fCtx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 16) {
+          fCtx.beginPath(); fCtx.moveTo(gx, 0); fCtx.lineTo(gx, H); fCtx.stroke();
+        }
+        for (let gy = 0; gy < H; gy += 16) {
+          fCtx.beginPath(); fCtx.moveTo(0, gy); fCtx.lineTo(W, gy); fCtx.stroke();
+        }
+      }
+
+      fCtx.save();
+      fCtx.strokeStyle = faceHexColor;
+      fCtx.fillStyle = faceHexColor;
+      fCtx.shadowColor = faceHexColor;
+      fCtx.shadowBlur = 22;
+      fCtx.lineCap = 'round';
+      fCtx.lineJoin = 'round';
+
+      if (hudFrameOn) {
+        fCtx.lineWidth = 6;
+        const m = 52, l = 48;
+        // 4 subtle flat visor corner brackets
+        for (const [cx, cy, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) {
+          fCtx.beginPath();
+          fCtx.moveTo(cx, cy + sy * l);
+          fCtx.lineTo(cx, cy);
+          fCtx.lineTo(cx + sx * l, cy);
+          fCtx.stroke();
+        }
+      }
+
+      const eyeY = customFaceText ? 215 : 270;
+      const eyeDX = 195;
+      const midX = W / 2;
+
+      if (currentExpr === 'happy') {
+        fCtx.lineWidth = 24;
+        for (const s of [-1, 1]) {
+          fCtx.beginPath();
+          fCtx.arc(midX + s * eyeDX, eyeY + 45, 78, Math.PI * 1.15, Math.PI * 1.85);
+          fCtx.stroke();
+        }
+        if (!customFaceText) {
+          fCtx.lineWidth = 20;
+          fCtx.beginPath();
+          fCtx.arc(midX, 345, 76, 0.22 * Math.PI, 0.78 * Math.PI);
+          fCtx.stroke();
+        }
+      } else if (currentExpr === 'heart') {
+        for (const s of [-1, 1]) {
+          const hx = midX + s * eyeDX, hy = eyeY + 12;
+          fCtx.beginPath();
+          fCtx.moveTo(hx, hy + 48);
+          fCtx.bezierCurveTo(hx - 82, hy - 18, hx - 54, hy - 86, hx, hy - 34);
+          fCtx.bezierCurveTo(hx + 54, hy - 86, hx + 82, hy - 18, hx, hy + 48);
+          fCtx.fill();
+        }
+        if (!customFaceText) {
+          fCtx.lineWidth = 18;
+          fCtx.beginPath();
+          fCtx.arc(midX, 360, 62, 0.2 * Math.PI, 0.8 * Math.PI);
+          fCtx.stroke();
+        }
+      } else if (currentExpr === 'cool') {
+        for (const s of [-1, 1]) {
+          fCtx.beginPath();
+          fCtx.roundRect(midX + s * eyeDX - 95, eyeY - 28, 190, 56, 20);
+          fCtx.fill();
+        }
+        if (!customFaceText) {
+          fCtx.lineWidth = 16;
+          fCtx.beginPath();
+          fCtx.moveTo(midX - 55, 415);
+          fCtx.quadraticCurveTo(midX + 10, 425, midX + 60, 395);
+          fCtx.stroke();
+        }
+      } else if (currentExpr === 'wink') {
+        fCtx.lineWidth = 24;
+        fCtx.beginPath();
+        fCtx.arc(midX - eyeDX, eyeY + 45, 78, Math.PI * 1.15, Math.PI * 1.85);
+        fCtx.stroke();
+        fCtx.beginPath();
+        fCtx.moveTo(midX + eyeDX - 72, eyeY + 10);
+        fCtx.lineTo(midX + eyeDX + 72, eyeY + 10);
+        fCtx.stroke();
+        if (!customFaceText) {
+          fCtx.lineWidth = 20;
+          fCtx.beginPath();
+          fCtx.arc(midX, 345, 74, 0.22 * Math.PI, 0.78 * Math.PI);
+          fCtx.stroke();
+        }
+      } else if (currentExpr === 'neutral') {
+        for (const s of [-1, 1]) {
+          fCtx.beginPath();
+          fCtx.roundRect(midX + s * eyeDX - 42, eyeY - 58, 84, 116, 36);
+          fCtx.fill();
+        }
+        if (!customFaceText) {
+          fCtx.lineWidth = 16;
+          fCtx.beginPath();
+          fCtx.moveTo(midX - 65, 415);
+          fCtx.lineTo(midX + 65, 415);
+          fCtx.stroke();
+        }
+      } else if (currentExpr === 'hud') {
+        fCtx.lineWidth = 10;
+        for (const s of [-1, 1]) {
+          fCtx.beginPath(); fCtx.arc(midX + s * eyeDX, eyeY, 68, 0, Math.PI * 2); fCtx.stroke();
+          fCtx.beginPath(); fCtx.arc(midX + s * eyeDX, eyeY, 26, 0, Math.PI * 2); fCtx.fill();
+        }
+        fCtx.font = '600 28px ui-monospace, monospace';
+        fCtx.textAlign = 'center';
+        fCtx.fillText(customFaceText || 'ZENTRIO SYS · MAG-LEV OK', midX, 445);
+      }
+
+      if (customFaceText && currentExpr !== 'hud') {
+        fCtx.font = '700 66px system-ui, -apple-system, sans-serif';
+        fCtx.textAlign = 'center';
+        fCtx.fillText(customFaceText, midX, 465);
+      }
+
+      // Optional dot-matrix mask overlay
+      if (currentStyle === 'pixel') {
+        fCtx.shadowBlur = 0;
+        fCtx.fillStyle = '#020409';
+        for (let py = 0; py < H; py += 16) fCtx.fillRect(0, py, W, 4);
+        for (let px = 0; px < W; px += 16) fCtx.fillRect(px, 0, 4, H);
+      }
+      fCtx.restore();
+
+      faceCanvasTex.needsUpdate = true;
+      oledMesh.material.emissiveMap = faceCanvasTex;
+      oledMesh.material.emissive = new THREE.Color('#ffffff');
+      oledMesh.material.emissiveIntensity = 1.65;
+      oledMesh.material.needsUpdate = true;
+    }
+
+    function syncFaceDisplay() {
+      const useMesh = (currentStyle === 'mesh' && !customImgActive && !customFaceText);
+      exprGroups.happy.forEach(o => o.visible = (useMesh && currentExpr === 'happy'));
+      exprGroups.neutral.forEach(o => o.visible = (useMesh && currentExpr === 'neutral'));
+      exprGroups.wink.forEach(o => o.visible = (useMesh && currentExpr === 'wink'));
+      exprGroups.hudCorners.forEach(o => o.visible = (useMesh && hudFrameOn));
+
+      if (oledMesh) {
+        if (useMesh) {
+          oledMesh.material.emissiveMap = null;
+          oledMesh.material.emissive = new THREE.Color('#000000');
+          oledMesh.material.emissiveIntensity = 0.0;
+          oledMesh.material.needsUpdate = true;
+        } else if (!customImgActive) {
+          drawFlatFaceCanvas();
+        }
+      }
+    }
+
+    function setExpression(mode) {
+      currentExpr = mode;
+      customImgActive = false;
+      for (const m of ['happy', 'heart', 'cool', 'wink', 'neutral', 'hud']) {
+        const el = document.getElementById('expr-' + m);
+        if (el) el.classList.toggle('active', m === mode);
+      }
+      // If a Canvas-only expression was chosen while in 3D LED mode, switch cleanly to Smooth Canvas
+      if (['heart', 'cool', 'hud'].includes(mode) && currentStyle === 'mesh') {
+        setStyle('smooth');
+      } else {
+        syncFaceDisplay();
+      }
+    }
+
+    function setStyle(styleName) {
+      currentStyle = styleName;
+      for (const st of ['smooth', 'pixel', 'mesh']) {
+        document.getElementById('style-' + st).classList.toggle('active', st === styleName);
+      }
+      syncFaceDisplay();
+    }
+
+    function setAction(mode, text = '') {
+      activeAction = mode;
+      actionStart = performance.now() * 0.001;
+      for (const [id, m] of [['act-hi', 'hi'], ['act-nod', 'nod'], ['act-think', 'think'], ['act-idle', 'idle']]) {
+        document.getElementById(id).classList.toggle('active', m === mode);
+      }
+      if (mode === 'hi') {
+        setExpression('happy');
+        showBubble(text || 'Hii! 👋', true);
+      } else if (mode === 'nod') {
+        setExpression('happy');
+        showBubble(text || 'Yes! ✓', true);
+      } else if (mode === 'think') {
+        setExpression('neutral');
+        showBubble(text || 'Thinking...', true);
+      } else {
+        showBubble('', false);
+      }
+    }
+
+    const _qWorld = new THREE.Quaternion();
+    const _eul = new THREE.Euler();
+    const _qTmp = new THREE.Quaternion();
+    const _qInv = new THREE.Quaternion();
+    const _vB = new THREE.Vector3();
+    const _qTwist = new THREE.Quaternion();
+    const _yAxis = new THREE.Vector3(0, 1, 0);
+
+    function setBoneModelDelta(boneName, rx, ry, rz, lerpAlpha = 0.14) {
+      const b = bones[boneName];
+      const rq = restQuats[boneName];
+      const pwq = parentRestWorldQuats[boneName];
+      if (!b || !rq || !pwq) return;
+      _eul.set(rx, ry, rz, 'YXZ');
+      _qWorld.setFromEuler(_eul);
+      _qInv.copy(pwq).invert();
+      _qTmp.copy(_qInv).multiply(_qWorld).multiply(pwq).multiply(rq);
+      b.quaternion.slerp(_qTmp, lerpAlpha);
+    }
+
+    function aimBoneModelDir(boneName, targetX, targetY, targetZ, twistDeg = 0, lerpAlpha = 0.18) {
+      const b = bones[boneName];
+      const rq = restQuats[boneName];
+      const rdir = restWorldDirs[boneName];
+      if (!b || !rq || !rdir) return;
+      rootModel.updateMatrixWorld(true);
+      const curParentWQ = new THREE.Quaternion();
+      if (b.parent) b.parent.getWorldQuaternion(curParentWQ);
+      _vB.set(targetX, targetY, targetZ).normalize();
+      _qWorld.setFromUnitVectors(rdir, _vB);
+      _qInv.copy(curParentWQ).invert();
+      _qTmp.copy(_qInv).multiply(_qWorld).multiply(restWorldQuats[boneName]);
+      if (Math.abs(twistDeg) > 0.01) {
+        _qTwist.setFromAxisAngle(_yAxis, THREE.MathUtils.degToRad(twistDeg));
+        _qTmp.multiply(_qTwist);
+      }
+      b.quaternion.slerp(_qTmp, lerpAlpha);
+    }
+
+    function mountGltf(gltf, sourceLabel) {
+      if (rootModel) scene.remove(rootModel);
+      rootModel = gltf.scene;
+      scene.add(rootModel);
+
+      exprGroups.happy = [];
+      exprGroups.neutral = [];
+      exprGroups.wink = [];
+      exprGroups.hudCorners = [];
+      oledMesh = null;
+      Object.keys(bones).forEach(k => delete bones[k]);
+
+      let meshes = 0;
+      rootModel.updateMatrixWorld(true);
+      rootModel.traverse((o) => {
+        if (o.isBone) {
+          bones[o.name] = o;
+          restQuats[o.name] = o.quaternion.clone();
+          restPos[o.name] = o.position.clone();
+          const wq = new THREE.Quaternion();
+          o.getWorldQuaternion(wq);
+          restWorldQuats[o.name] = wq;
+          restWorldDirs[o.name] = new THREE.Vector3(0, 1, 0).applyQuaternion(wq).normalize();
+          const pq = new THREE.Quaternion();
+          if (o.parent) o.parent.getWorldQuaternion(pq);
+          parentRestWorldQuats[o.name] = pq;
+        }
+        if (o.isMesh) {
+          meshes++;
+          if (o.name.includes('Mini_Face_Expr_Happy')) exprGroups.happy.push(o);
+          else if (o.name.includes('Mini_Face_Expr_Neutral')) exprGroups.neutral.push(o);
+          else if (o.name.includes('Mini_Face_Expr_Wink')) exprGroups.wink.push(o);
+          else if (o.name.includes('Mini_Face_HUD_Corner')) exprGroups.hudCorners.push(o);
+          else if (o.name.includes('Mini_Face_Display_Screen')) {
+            oledMesh = o;
+            o.material = o.material.clone();
+          }
+          if (o.material) {
+            if (o.material.name.includes('Logo_Solid')) {
+              o.material.anisotropy = 0.0;
+              o.material.roughness = 0.28;
+              o.material.metalness = 0.22;
+              if (o.material.specularColor) o.material.specularColor.set('#ffffff');
+              o.material.specularIntensity = 0.50;
+            }
+            o.material.wireframe = wireframeOn;
+          }
+        }
+      });
+
+      const box = new THREE.Box3().setFromObject(rootModel);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const maxDim = Math.max(size.x, size.y, size.z, 0.1);
+      const dist = maxDim * 2.02;
+      defaultCenter.set(center.x, center.y + 0.03, center.z);
+      defaultCamPos.set(center.x - dist * 0.20, center.y + dist * 0.13, center.z + dist * 0.96);
+      camera.position.copy(defaultCamPos);
+      controls.target.copy(defaultCenter);
+      controls.update();
+
+      statusEl.textContent = `Loaded ${meshes} meshes (${size.y.toFixed(2)}m tall, hovering +${box.min.y.toFixed(2)}m) via ${sourceLabel}.`;
+
+      if (demoMode === 'hi') {
+        setAction('hi', 'Hii! 👋');
+      } else if (demoMode === 'look') {
+        setExpression('happy');
+      } else if (demoMode === 'text') {
+        customFaceText = 'ZENTRIO AI';
+        document.getElementById('face-text').value = customFaceText;
+        faceHexColor = '#38bdf8';
+        document.getElementById('col-face').value = faceHexColor;
+        setExpression('happy');
+        camera.position.set(0.0, 0.84, 0.72);
+        controls.target.set(0.0, 0.83, 0.0);
+        controls.update();
+      } else if (demoMode === 'chest') {
+        setExpression('happy');
+        camera.position.set(-0.08, 0.50, 0.38);
+        controls.target.set(0.0, 0.48, 0.0);
+        controls.update();
+      } else {
+        setExpression('happy');
+      }
+    }
+
+    function decodeBase64ToArrayBuffer(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    if (window.location.protocol !== 'file:') {
+      loader.load(
+        './exports/Zentrio_Mini_Viewer.glb',
+        (gltf) => mountGltf(gltf, 'HTTP fetch'),
+        undefined,
+        () => {
+          if (window.ZENTRIO_MINI_GLB_B64) {
+            loader.parse(decodeBase64ToArrayBuffer(window.ZENTRIO_MINI_GLB_B64), '', (g) => mountGltf(g, 'embedded fallback'));
+          }
+        }
+      );
+    } else if (window.ZENTRIO_MINI_GLB_B64) {
+      loader.parse(decodeBase64ToArrayBuffer(window.ZENTRIO_MINI_GLB_B64), '', (g) => mountGltf(g, 'offline file:// bundle'));
+    }
+
+    // Bindings
+    document.getElementById('act-hi').onclick = () => setAction('hi', 'Hii! 👋');
+    document.getElementById('act-nod').onclick = () => setAction('nod', 'Yes! ✓');
+    document.getElementById('act-think').onclick = () => setAction('think', 'Thinking...');
+    document.getElementById('act-idle').onclick = () => setAction('idle');
+    document.getElementById('btn-cursor').onclick = (e) => {
+      cursorLookOn = !cursorLookOn;
+      e.target.classList.toggle('active', cursorLookOn);
+      e.target.textContent = `Cursor Look: ${cursorLookOn ? 'On' : 'Off'}`;
+    };
+    document.getElementById('btn-hover').onclick = (e) => {
+      levitationOn = !levitationOn;
+      e.target.classList.toggle('active', levitationOn);
+      e.target.textContent = `Levitation: ${levitationOn ? 'On' : 'Off'}`;
+    };
+
+    for (const m of ['happy', 'heart', 'cool', 'wink', 'neutral', 'hud']) {
+      document.getElementById('expr-' + m).onclick = () => setExpression(m);
+    }
+    for (const st of ['smooth', 'pixel', 'mesh']) {
+      document.getElementById('style-' + st).onclick = () => { customImgActive = false; setStyle(st); };
+    }
+    document.getElementById('btn-hud-frame').onclick = (e) => {
+      hudFrameOn = !hudFrameOn;
+      e.target.classList.toggle('active', hudFrameOn);
+      syncFaceDisplay();
+    };
+    document.getElementById('face-text').oninput = (ev) => {
+      customFaceText = ev.target.value;
+      customImgActive = false;
+      if (currentStyle === 'mesh') setStyle('smooth');
+      else syncFaceDisplay();
+    };
+    document.getElementById('col-face').oninput = (ev) => {
+      faceHexColor = ev.target.value;
+      const fc = new THREE.Color(faceHexColor);
+      rootModel?.traverse((o) => {
+        if (o.isMesh && o.material && o.material.name.includes('LED')) {
+          o.material.color.copy(fc);
+          o.material.emissive.copy(fc);
+        }
+      });
+      if (!customImgActive) syncFaceDisplay();
+    };
+
+    document.getElementById('face-img-input').onchange = (ev) => {
+      const f = ev.target.files[0];
+      if (!f || !oledMesh) return;
+      const url = URL.createObjectURL(f);
+      new THREE.TextureLoader().load(url, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.flipY = false;
+        customImgActive = true;
+        exprGroups.happy.forEach(o => o.visible = false);
+        exprGroups.neutral.forEach(o => o.visible = false);
+        exprGroups.wink.forEach(o => o.visible = false);
+        exprGroups.hudCorners.forEach(o => o.visible = false);
+        oledMesh.material.emissiveMap = tex;
+        oledMesh.material.emissive = new THREE.Color('#ffffff');
+        oledMesh.material.emissiveIntensity = 1.65;
+        oledMesh.material.needsUpdate = true;
+        statusEl.textContent = `Mapped custom image onto flat OLED visor: ${f.name}`;
+      });
+    };
+
+    document.getElementById('col-body').oninput = (ev) => {
+      if (!rootModel) return;
+      const c = new THREE.Color(ev.target.value);
+      rootModel.traverse((o) => {
+        if (o.isMesh && o.material && (o.material.name.includes('Matte_Black') || o.material.name.includes('Stealth_Charcoal'))) {
+          o.material.color.copy(c);
+        }
+      });
+    };
+    document.getElementById('col-neon').oninput = (ev) => {
+      if (!rootModel) return;
+      const c = new THREE.Color(ev.target.value);
+      rootModel.traverse((o) => {
+        if (o.isMesh && o.material && (o.material.name.includes('Neon_White') || o.material.name.includes('Ring')) && !o.material.name.includes('LED')) {
+          o.material.color.copy(c);
+          o.material.emissive.copy(c);
+        }
+      });
+      floorHalos.forEach(r => r.material.color.copy(c));
+    };
+
+    document.getElementById('btn-wire').onclick = (e) => {
+      wireframeOn = !wireframeOn;
+      e.target.classList.toggle('active', wireframeOn);
+      if (rootModel) rootModel.traverse((o) => { if (o.isMesh && o.material) o.material.wireframe = wireframeOn; });
+    };
+    document.getElementById('btn-rotate').onclick = (e) => {
+      controls.autoRotate = !controls.autoRotate;
+      e.target.classList.toggle('active', controls.autoRotate);
+      e.target.textContent = `Orbit: ${controls.autoRotate ? 'On' : 'Off'}`;
+    };
+    document.getElementById('btn-reset').onclick = () => {
+      camera.position.copy(defaultCamPos);
+      controls.target.copy(defaultCenter);
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const _headPos = new THREE.Vector3();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = performance.now() * 0.001;
+      const elapsed = t - actionStart;
+
+      mouse.sx += (mouse.x - mouse.sx) * 0.12;
+      mouse.sy += (mouse.y - mouse.sy) * 0.12;
+
+      if (rootModel && bones.Head) {
+        const lookYaw = cursorLookOn ? mouse.sx * 0.48 : 0.0;
+        const lookPitch = cursorLookOn ? -mouse.sy * 0.28 : 0.0;
+
+        // Magnetic Levitation Physics (whole-body hover + floating sub-part micro-bob)
+        const freezePose = demoMode !== '';
+        const hoverBob = (levitationOn && !freezePose) ? Math.sin(t * 2.2) * 0.018 : 0.0;
+        rootModel.position.y = hoverBob;
+        if (restPos.Head) {
+          bones.Head.position.y = restPos.Head.y + ((levitationOn && !freezePose) ? Math.sin(t * 2.2 + 0.9) * 0.006 : 0.0);
+        }
+        floorHalos.forEach((r, idx) => {
+          const pulse = (levitationOn && !freezePose) ? 1.0 + 0.08 * Math.sin(t * 4.4 + idx) : 1.0;
+          r.scale.set(pulse, pulse, 1.0);
+        });
+
+        const breath = freezePose ? 0.0 : Math.sin(t * 2.1) * 0.025;
+        setBoneModelDelta('Spine', breath, 0, 0, 0.12);
+
+        if (activeAction === 'hi') {
+          if (elapsed > 3.4 && demoMode !== 'hi') {
+            setAction('idle');
+          } else {
+            const wave = demoMode === 'hi' ? 0.15 : Math.sin(elapsed * 8.5) * 0.24;
+            const alpha = demoMode === 'hi' ? 1.0 : 0.20;
+            aimBoneModelDir('UpperArm_R', -0.90, 0.38, 0.20, 52.0, alpha);
+            aimBoneModelDir('Forearm_R', -0.54 + wave * 0.55, 0.79, 0.28, 24.0, alpha);
+            aimBoneModelDir('Hand_R', -0.44 + wave * 0.85, 0.88, 0.18, 15.0, alpha);
+            aimBoneModelDir('UpperArm_L', 0.36, -0.93, -0.05, 0.0, alpha * 0.7);
+            setBoneModelDelta('Neck', lookPitch * 0.35 - 0.05, lookYaw * 0.35, -0.06, alpha);
+            setBoneModelDelta('Head', lookPitch * 0.65 - 0.05, lookYaw * 0.65, -0.10, alpha);
+          }
+        } else if (activeAction === 'nod') {
+          if (elapsed > 1.8) {
+            setAction('idle');
+          } else {
+            const nod = Math.sin(elapsed * 10.5) * 0.22;
+            setBoneModelDelta('Neck', lookPitch * 0.35 + nod * 0.3, lookYaw * 0.35, 0, 0.18);
+            setBoneModelDelta('Head', lookPitch * 0.65 + nod * 0.85, lookYaw * 0.65, 0, 0.20);
+            setBoneModelDelta('UpperArm_R', 0, 0, 0, 0.12);
+            setBoneModelDelta('Forearm_R', 0, 0, 0, 0.12);
+            setBoneModelDelta('Hand_R', 0, 0, 0, 0.12);
+          }
+        } else if (activeAction === 'think') {
+          if (elapsed > 3.2) {
+            setAction('idle');
+          } else {
+            setBoneModelDelta('Neck', lookPitch * 0.2 - 0.06, lookYaw * 0.2 + 0.15, 0.12, 0.12);
+            setBoneModelDelta('Head', lookPitch * 0.4 - 0.10, lookYaw * 0.4 + 0.22, 0.18, 0.12);
+            aimBoneModelDir('UpperArm_R', -0.45, -0.55, 0.70, 20.0, 0.12);
+            aimBoneModelDir('Forearm_R', 0.35, 0.80, 0.48, 10.0, 0.12);
+          }
+        } else {
+          const la = demoMode !== '' ? 1.0 : 0.14;
+          setBoneModelDelta('Neck', lookPitch * 0.35 + breath * 0.4, lookYaw * 0.35, 0, la);
+          setBoneModelDelta('Head', lookPitch * 0.65 - breath * 0.3, lookYaw * 0.65, 0, la);
+          setBoneModelDelta('UpperArm_R', breath * 0.5, 0, -0.04, 0.10);
+          setBoneModelDelta('Forearm_R', 0, 0, 0, 0.10);
+          setBoneModelDelta('Hand_R', 0, 0, 0, 0.10);
+          setBoneModelDelta('UpperArm_L', breath * 0.5, 0, 0.04, 0.10);
+        }
+
+        if (bubbleEl.style.opacity === '1') {
+          bones.Head.getWorldPosition(_headPos);
+          _headPos.y += 0.39;
+          _headPos.x += 0.18;
+          _headPos.project(camera);
+          bubbleEl.style.left = `${(_headPos.x * 0.5 + 0.5) * window.innerWidth}px`;
+          bubbleEl.style.top = `${(-_headPos.y * 0.5 + 0.5) * window.innerHeight}px`;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

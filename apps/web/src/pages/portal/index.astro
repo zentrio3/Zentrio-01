@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { AuthPortalApp } from '../../components/portal/AuthPortalApp';
+---
+
+<BaseLayout
+  title="Zentrio Portal | Sign In & Onboarding"
+  description="Secure authentication portal for Zentrio clients, engineers, and administrators."
+  canonicalPath="/portal/"
+  showAssistant={false}
+>
+  <AuthPortalApp client:only="react" />
+</BaseLayout>

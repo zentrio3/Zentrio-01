@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ProjectsShowcaseIsland } from '../components/ProjectsShowcaseIsland';
+import { PROJECTS_CATALOG } from '../data/site';
+---
+
+<BaseLayout
+  title="Zentrio | Portfolio & Case Studies"
+  description="Explore Zentrio's portfolio of enterprise web platforms, mobile apps, RAG chatbots, analytics systems, and YOLO computer vision pipelines."
+  canonicalPath="/projects"
+>
+  <section class="border-b border-slate-200 bg-slate-50 py-14">
+    <div class="enterprise-container">
+      <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Case Studies</span>
+      <h1 class="mt-2 font-heading text-3xl font-extrabold text-slate-950 sm:text-4xl">
+        Selected Engineering Engagements
+      </h1>
+      <p class="mt-3 max-w-2xl text-base text-slate-600">
+        Filter by practice area or inspect any module for technical stack details, delivery timelines, and measured outcomes.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white py-14">
+    <div class="enterprise-container">
+      <ProjectsShowcaseIsland projects={PROJECTS_CATALOG} client:load />
+    </div>
+  </section>
+</BaseLayout>

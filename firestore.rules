@@ -1,0 +1,101 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function currentUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.role == 'admin' ||
+        request.auth.token.role == 'admin_owner' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          currentUserDoc().data.role in ['admin', 'admin_owner', 'owner'])
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && (
+        request.auth.uid == userId ||
+        (resource != null && (
+          resource.data.id == request.auth.uid ||
+          resource.data.userId == request.auth.uid ||
+          (request.auth.token.email != null && (
+            resource.data.email == request.auth.token.email ||
+            resource.data.clientId == request.auth.token.email
+          ))
+        ))
+      );
+    }
+
+    // Users collection: users can read/update only their own permitted profile fields;
+    // role, id, googleSub, and password hashes cannot be escalated by clients.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == userId
+        && request.resource.data.role == 'client';
+      allow update: if isAdmin() || (
+        isOwner(userId)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.id == resource.data.id
+        && (!('googleSub' in resource.data) || request.resource.data.googleSub == resource.data.googleSub)
+        && (!('password' in request.resource.data) || request.resource.data.password == resource.data.password)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Quotations collection: customers can only read/create/modify their own permitted records;
+    // only admins can perform administrative pricing/status updates.
+    match /quotations/{quotationId} {
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status in ['Draft', 'Submitted'];
+      allow update: if isAdmin() || (
+        isOwner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && (
+          (resource.data.status == 'Draft' && request.resource.data.status in ['Draft', 'Submitted']) ||
+          (resource.data.status != 'Draft' && request.resource.data.status in ['Accepted', 'Rejected', 'Cancelled', 'Additional Information Required'])
+        )
+      );
+      allow delete: if isAdmin() || (isOwner(resource.data.userId) && resource.data.status == 'Draft');
+    }
+
+    // Projects collection: scoped to assigned client/worker or admin
+    match /projects/{projectId} {
+      allow read: if isAdmin() || isOwner(resource.data.clientId) || (isSignedIn() && resource.data.assignedWorkerId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // Consents collection: users can read/create their own consent records
+    match /consents/{consentId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // Notifications collection: users can read/mark-read their own notifications
+    match /notifications/{notifId} {
+      allow read, update: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create, delete: if isAdmin();
+    }
+
+    // Pricing config: readable by authenticated users, writable only by admins
+    match /pricing_config/{configId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Audit logs: admin-only read, server/admin write
+    match /audit_logs/{logId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

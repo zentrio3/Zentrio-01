@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../data/site';
+
+const sections = [
+  { id: 'intro', title: '1. Introduction & Scope', body: 'Zentrio designs, develops, and operates software platforms, web portals, mobile applications, and AI/ML services. This Privacy Policy explains how personal data is collected, used, stored, and protected across our public website and authenticated workspaces in alignment with the Digital Personal Data Protection (DPDP) Act, 2023, DPDP Rules, 2025, and the Information Technology Act, 2000.' },
+  { id: 'collect', title: '2. Information We Collect', body: 'We collect information you provide directly (name, work email, phone number, organization, project requirements, quotation records, and support messages), authentication identifiers (Google OAuth subject ID or hashed password credentials), and technical telemetry (IP address, browser metadata, and security audit logs).' },
+  { id: 'use', title: '3. How We Use Information', body: 'We process data strictly to provision authenticated workspaces, prepare quotations, execute contracted software delivery, record invoicing transactions, dispatch transactional notifications, prevent fraud/abuse, and comply with statutory obligations. Zentrio does not sell personal data.' },
+  { id: 'legal-basis', title: '4. Legal Basis & Explicit Consent', body: 'Account creation and optional cookies rely on explicit, unbundled user consent recorded with policy version identifiers (currently 2026-12-01). Users may withdraw optional consent or request account data export or deletion from their Account Settings.' },
+  { id: 'cookies', title: '5. Cookies & Security Tokens', body: 'We use strictly necessary httpOnly JWT cookies for authentication and CSRF double-submit tokens to prevent cross-site request forgery. Optional analytics and marketing cookies remain disabled unless explicitly enabled via Cookie Settings.' },
+  { id: 'ai', title: '6. AI & Automated Processing', body: 'Inputs submitted to the public assistant or authenticated workspace AI helpers are processed via configured LLM providers strictly to fulfill the active request and are subject to rate limiting and role-based access controls.' },
+  { id: 'security', title: '7. Data Security & Retention', body: 'Data is persisted in Firebase Firestore and Firebase Storage with role-scoped access rules, TLS transport encryption, bcrypt password hashing, and audit logging. Records are retained only as long as necessary for active engagements and legal compliance.' },
+  { id: 'rights', title: '8. Your Privacy Rights & Grievance Redressal', body: `You have the right to access, correct, export, or request erasure of your personal data under applicable Indian law. Submit requests with "Privacy Rights Request" in the subject line to ${SITE_INFO.contactEmail}.` },
+  { id: 'law', title: '9. Governing Law', body: 'This Privacy Policy is governed by the laws of India, including the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.' },
+];
+---
+
+<BaseLayout
+  title="Privacy Policy | Zentrio"
+  description="How Zentrio collects, protects, and manages personal data in alignment with India's DPDP Act, 2023."
+  canonicalPath="/privacy"
+  showAssistant={false}
+>
+  <section class="border-b border-slate-200 bg-slate-50 py-14">
+    <div class="enterprise-container max-w-4xl">
+      <span class="inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+        Legal · Version 2026-12-01
+      </span>
+      <h1 class="mt-3 font-heading text-3xl font-extrabold text-slate-950 sm:text-4xl">Privacy Policy</h1>
+      <p class="mt-3 text-sm text-slate-600">
+        Last updated: 1 December 2026 · Effective immediately · Aligned with India DPDP Act, 2023 & IT Act, 2000
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white py-14">
+    <div class="enterprise-container max-w-4xl">
+      <div class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-6 text-sm leading-relaxed text-slate-700">
+        <strong class="text-slate-900">Privacy Commitment:</strong> Zentrio does not sell personal information or monetize user data through data brokers. We collect only what is needed to deliver secure software services and client workspaces.
+      </div>
+
+      <div class="mt-10 space-y-8">
+        {sections.map((s) => (
+          <article id={s.id} class="border-b border-slate-100 pb-6">
+            <h2 class="font-heading text-xl font-bold text-slate-900">{s.title}</h2>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600">{s.body}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600">
+        <div class="font-heading font-bold text-slate-900">Zentrio Privacy Contact</div>
+        <p class="mt-1">
+          Email: <a href={`mailto:${SITE_INFO.contactEmail}`} class="font-medium text-indigo-600 underline">{SITE_INFO.contactEmail}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

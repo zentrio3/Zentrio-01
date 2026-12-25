@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { HomeExperience } from '../components/HomeExperience';
+import { SITE_INFO } from '../data/site';
+
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_INFO.domain}/#organization`,
+      name: SITE_INFO.name,
+      url: SITE_INFO.domain,
+      logo: `${SITE_INFO.domain}/zentrio-mark.png`,
+      description: SITE_INFO.description,
+      foundingDate: '2024',
+      email: SITE_INFO.contactEmail,
+      sameAs: SITE_INFO.socials.map((s) => s.href),
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Zentrio Platform',
+      url: `${SITE_INFO.domain}/`,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web, iOS, Android',
+    },
+  ],
+};
+---
+
+<script is:inline>
+  (function () {
+    const reduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      document.documentElement.classList.add('zentrio-intro-locked');
+      // Safety unlock fallback in case client bundle takes longer than expected
+      setTimeout(function () {
+        document.documentElement.classList.remove('zentrio-intro-locked');
+      }, 4000);
+    }
+  })();
+</script>
+
+<BaseLayout
+  title="Zentrio Software Solutions | Agile · Progressive · Endurance"
+  description={SITE_INFO.description}
+  canonicalPath="/"
+  navVariant="logo-light"
+  jsonLd={homeJsonLd}
+>
+  <HomeExperience client:load />
+</BaseLayout>
