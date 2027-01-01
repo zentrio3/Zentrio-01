@@ -20,6 +20,8 @@ interface Logo3DCanvasProps {
   heroNameSlotRef?: React.RefObject<HTMLDivElement | null>;
   /** Responsive 3D ZENTRIO Name slot inside docked desktop corner */
   cornerNameSlotRef?: React.RefObject<HTMLDivElement | null>;
+  /** Called once both 3D GLB models have finished loading */
+  onModelsReady?: () => void;
 }
 
 /**
@@ -37,6 +39,7 @@ export const Logo3DCanvas: React.FC<Logo3DCanvasProps> = ({
   cornerSlotRef,
   heroNameSlotRef,
   cornerNameSlotRef,
+  onModelsReady,
 }) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<boolean>(introActive);
@@ -103,6 +106,13 @@ export const Logo3DCanvas: React.FC<Logo3DCanvasProps> = ({
 
     const loader = new GLTFLoader();
     let disposed = false;
+    let logoLoaded = false;
+    let nameLoaded = false;
+    const markReady = () => {
+      if (!disposed && logoLoaded && nameLoaded && onModelsReady) {
+        onModelsReady();
+      }
+    };
 
     const obsidianColor = new THREE.Color('#141922');
     const emberColor = new THREE.Color('#ff7a1a');
@@ -110,6 +120,8 @@ export const Logo3DCanvas: React.FC<Logo3DCanvasProps> = ({
     loader.load('/models/Zentrio_Logo_Viewer.glb', (gltf) => {
       if (disposed) return;
       rootModel = gltf.scene;
+      logoLoaded = true;
+      markReady();
 
       const box = new THREE.Box3().setFromObject(rootModel);
       const center = box.getCenter(new THREE.Vector3());
@@ -147,6 +159,8 @@ export const Logo3DCanvas: React.FC<Logo3DCanvasProps> = ({
     loader.load('/models/Zentrio_Name_Viewer.glb', (gltf) => {
       if (disposed) return;
       nameModel = gltf.scene;
+      nameLoaded = true;
+      markReady();
 
       const box = new THREE.Box3().setFromObject(nameModel);
       const size = box.getSize(new THREE.Vector3());

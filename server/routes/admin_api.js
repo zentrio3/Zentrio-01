@@ -4,9 +4,9 @@ const { db, dbHelper } = require('../database/db');
 const { authenticate, requireRole } = require('../middleware/security');
 
 // ----------------------------------------------------
-// API 1: /admin/payments
+// API 1: /api/admin/payments
 // ----------------------------------------------------
-router.get('/admin/payments', authenticate, requireRole('admin'), async (req, res) => {
+router.get('/payments', authenticate, requireRole('admin'), async (req, res) => {
   try {
     let payments = [];
     if (db) {
@@ -24,9 +24,9 @@ router.get('/admin/payments', authenticate, requireRole('admin'), async (req, re
 });
 
 // ----------------------------------------------------
-// API 2: /admin/revenue
+// API 2: /api/admin/revenue
 // ----------------------------------------------------
-router.get('/admin/revenue', authenticate, requireRole('admin'), async (req, res) => {
+router.get('/revenue', authenticate, requireRole('admin'), async (req, res) => {
   try {
     let payments = [];
     if (db) {
@@ -49,9 +49,9 @@ router.get('/admin/revenue', authenticate, requireRole('admin'), async (req, res
 });
 
 // ----------------------------------------------------
-// API 3: /admin/refunds
+// API 3: /api/admin/refunds
 // ----------------------------------------------------
-router.get('/admin/refunds', authenticate, requireRole('admin'), async (req, res) => {
+router.get('/refunds', authenticate, requireRole('admin'), async (req, res) => {
   try {
     let payments = [];
     if (db) {
@@ -76,9 +76,9 @@ router.get('/admin/refunds', authenticate, requireRole('admin'), async (req, res
 });
 
 // ----------------------------------------------------
-// API 4: /admin/subscriptions
+// API 4: /api/admin/subscriptions
 // ----------------------------------------------------
-router.get('/admin/subscriptions', authenticate, requireRole('admin'), async (req, res) => {
+router.get('/subscriptions', authenticate, requireRole('admin'), async (req, res) => {
   try {
     let users = [];
     if (db) {

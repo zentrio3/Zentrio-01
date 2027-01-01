@@ -56,6 +56,13 @@ export function useLiveSync(
             trigger();
           }
         });
+        es.onerror = () => {
+          // On serverless (e.g. 204 response), close EventSource and rely on polling
+          if (es && es.readyState === EventSource.CLOSED) {
+            es.close();
+            es = null;
+          }
+        };
       } catch {
         es = null;
       }

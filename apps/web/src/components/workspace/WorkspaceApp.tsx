@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { apiFetch } from '../../lib/api';
 import { useLiveSync } from '../../lib/useLiveSync';
 import {
@@ -8,9 +8,16 @@ import {
   sendTestPush,
 } from '../../lib/pushNotifications';
 import type { SystemNotification, WorkspaceUser } from '../../lib/types';
-import { ClientWorkspace } from './ClientWorkspace';
-import { WorkerWorkspace } from './WorkerWorkspace';
-import { AdminWorkspace } from './AdminWorkspace';
+
+const ClientWorkspace = lazy(() =>
+  import('./ClientWorkspace').then((m) => ({ default: m.ClientWorkspace }))
+);
+const WorkerWorkspace = lazy(() =>
+  import('./WorkerWorkspace').then((m) => ({ default: m.WorkerWorkspace }))
+);
+const AdminWorkspace = lazy(() =>
+  import('./AdminWorkspace').then((m) => ({ default: m.AdminWorkspace }))
+);
 import {
   BarChart3,
   Bell,
@@ -110,7 +117,20 @@ export const WorkspaceApp: React.FC = () => {
       const u = me.data.user;
       setUser(u);
       const r = String(u.role || 'client').toLowerCase();
-      setActiveTab(r === 'worker' ? 'tasks' : 'overview');
+      const allowedSections =
+        r === 'admin' || r === 'admin_owner' || r === 'owner'
+          ? ADMIN_SECTIONS
+          : r === 'worker'
+            ? WORKER_SECTIONS
+            : CLIENT_SECTIONS;
+      const urlTab = new URLSearchParams(window.location.search).get('tab');
+      const initialTab =
+        urlTab && allowedSections.some((s) => s.id === urlTab)
+          ? urlTab
+          : r === 'worker'
+            ? 'tasks'
+            : 'overview';
+      setActiveTab(initialTab);
 
       const [consentRes, notifRes] = await Promise.all([
         apiFetch('/api/auth/consent-status'),
@@ -197,6 +217,11 @@ export const WorkspaceApp: React.FC = () => {
     setActiveTab(id);
     setMobileMenuOpen(false);
     setNotifOpen(false);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', id);
+      window.history.replaceState({}, '', url.toString());
+    } catch {}
   };
 
   return (
@@ -429,28 +454,36 @@ export const WorkspaceApp: React.FC = () => {
         {/* Main Content Canvas */}
         <main className="min-w-0 flex-1 pb-8">
           <div key={activeTab} className="animate-tab-in">
-            {isAdmin ? (
-              <AdminWorkspace
-                user={user}
-                onUserUpdated={setUser}
-                activeTab={activeTab as any}
-                onChangeTab={selectTab}
-              />
-            ) : isWorker ? (
-              <WorkerWorkspace
-                user={user}
-                onUserUpdated={setUser}
-                activeTab={activeTab as any}
-                onChangeTab={selectTab}
-              />
-            ) : (
-              <ClientWorkspace
-                user={user}
-                onUserUpdated={setUser}
-                activeTab={activeTab as any}
-                onChangeTab={selectTab}
-              />
-            )}
+            <Suspense
+              fallback={
+                <div className="flex min-h-[320px] items-center justify-center">
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-600" />
+                </div>
+              }
+            >
+              {isAdmin ? (
+                <AdminWorkspace
+                  user={user}
+                  onUserUpdated={setUser}
+                  activeTab={activeTab as any}
+                  onChangeTab={selectTab}
+                />
+              ) : isWorker ? (
+                <WorkerWorkspace
+                  user={user}
+                  onUserUpdated={setUser}
+                  activeTab={activeTab as any}
+                  onChangeTab={selectTab}
+                />
+              ) : (
+                <ClientWorkspace
+                  user={user}
+                  onUserUpdated={setUser}
+                  activeTab={activeTab as any}
+                  onChangeTab={selectTab}
+                />
+              )}
+            </Suspense>
           </div>
         </main>
       </div>

@@ -29,7 +29,7 @@ if (firebaseProjectId && firebaseClientEmail && firebasePrivateKey) {
           clientEmail: firebaseClientEmail,
           privateKey: firebasePrivateKey,
         }),
-        storageBucket: process.env.FIREBASE_STORAGE_BUCKET
+        storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
       });
       console.log('🔥 Firebase Admin SDK initialized successfully.');
     } else {
@@ -40,7 +40,7 @@ if (firebaseProjectId && firebaseClientEmail && firebasePrivateKey) {
     console.error('❌ Failed to initialize Firebase Admin SDK:', err.message);
   }
 } else {
-  console.warn('⚠️ Firebase Admin SDK configuration is incomplete. Running in mock/offline mode.');
+  console.warn('⚠️ Firebase Admin SDK configuration is incomplete. Running in local JSON fallback mode.');
 }
 
 const db = isInitialized ? getFirestore() : null;
@@ -52,105 +52,204 @@ if (db) {
 const auth = isInitialized ? getAuth() : null;
 const bucket = isInitialized ? getStorage().bucket() : null;
 
-// Paths
 const BACKUP_DIR = path.resolve(__dirname, '../../database/backups');
 const MOCK_DIR = process.env.VERCEL ? '/tmp' : BACKUP_DIR;
 
-// On Vercel serverless, populate /tmp directory from committed repository backups if not present
-if (process.env.VERCEL) {
-  const filesToCopy = [
-    'users_db_backup.json', 'otp_db_backup.json', 'reset_db_backup.json',
-    'pending_registrations_db_backup.json', 'consents_db_backup.json',
-    'projects_db_backup.json', 'payments_db_backup.json', 'messages_db_backup.json',
-    'enquiries_db_backup.json', 'tasks_db_backup.json', 'leaves_db_backup.json',
-    'payslips_db_backup.json', 'feedbacks_db_backup.json',
-    'deliveries_db_backup.json', 'notifications_db_backup.json', 'quotations_db_backup.json', 'pricing_config_backup.json', 'audit_logs.json'
-  ];
-  for (const file of filesToCopy) {
-    const src = path.join(BACKUP_DIR, file);
-    const dest = path.join('/tmp', file);
-    if (fs.existsSync(src) && !fs.existsSync(dest)) {
-      try { fs.copyFileSync(src, dest); } catch (e) {}
-    }
-  }
-}
-
-const USERS_FILE = path.join(MOCK_DIR, 'users_db_backup.json');
-const OTPs_FILE = path.join(MOCK_DIR, 'otp_db_backup.json');
-const RESETS_FILE = path.join(MOCK_DIR, 'reset_db_backup.json');
-const PENDING_REGS_FILE = path.join(MOCK_DIR, 'pending_registrations_db_backup.json');
-const CONSENTS_FILE = path.join(MOCK_DIR, 'consents_db_backup.json');
-const PROJECTS_FILE = path.join(MOCK_DIR, 'projects_db_backup.json');
-const PAYMENTS_FILE = path.join(MOCK_DIR, 'payments_db_backup.json');
-const MESSAGES_FILE = path.join(MOCK_DIR, 'messages_db_backup.json');
-const ENQUIRIES_FILE = path.join(MOCK_DIR, 'enquiries_db_backup.json');
-const TASKS_FILE = path.join(MOCK_DIR, 'tasks_db_backup.json');
-const LEAVES_FILE = path.join(MOCK_DIR, 'leaves_db_backup.json');
-const PAYSLIPS_FILE = path.join(MOCK_DIR, 'payslips_db_backup.json');
-const FEEDBACKS_FILE = path.join(MOCK_DIR, 'feedbacks_db_backup.json');
-const DELIVERIES_FILE = path.join(MOCK_DIR, 'deliveries_db_backup.json');
-const NOTIFICATIONS_FILE = path.join(MOCK_DIR, 'notifications_db_backup.json');
-const QUOTATIONS_FILE = path.join(MOCK_DIR, 'quotations_db_backup.json');
-const PRICING_CONFIG_FILE = path.join(MOCK_DIR, 'pricing_config_backup.json');
-const PUSH_SUBS_FILE = path.join(MOCK_DIR, 'push_subscriptions_backup.json');
-const PAYMENT_SETTINGS_FILE = path.join(MOCK_DIR, 'payment_settings_backup.json');
-
-// Ensure local backup directory exists and check write permission
 let fsWritable = true;
 try {
   if (!fs.existsSync(MOCK_DIR)) {
     fs.mkdirSync(MOCK_DIR, { recursive: true });
   }
   fs.accessSync(MOCK_DIR, fs.constants.W_OK);
-} catch (e) {
+} catch {
   fsWritable = false;
 }
 
-const readJsonFile = (filePath, fallbackVal) => {
+const readJsonFile = (fileName, fallbackVal) => {
+  const filePath = path.join(MOCK_DIR, fileName);
   if (fs.existsSync(filePath)) {
     try {
       const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      if (typeof parsed === 'object' && parsed !== null) return parsed;
-    } catch (e) {}
+      if (Array.isArray(parsed) || (typeof parsed === 'object' && parsed !== null)) {
+        return parsed;
+      }
+    } catch {}
   }
-  // Try reading from original BACKUP_DIR if file in MOCK_DIR was missing or empty
-  const filename = path.basename(filePath);
-  const repoBackupFile = path.join(BACKUP_DIR, filename);
-  if (fs.existsSync(repoBackupFile)) {
+  const repoBackupFile = path.join(BACKUP_DIR, fileName);
+  if (repoBackupFile !== filePath && fs.existsSync(repoBackupFile)) {
     try {
       return JSON.parse(fs.readFileSync(repoBackupFile, 'utf8'));
-    } catch (e) {}
+    } catch {}
   }
-  return fallbackVal;
+  return Array.isArray(fallbackVal) ? [...fallbackVal] : { ...fallbackVal };
 };
 
-const writeJsonFile = (filePath, data) => {
-  if (fsWritable) {
-    try {
-      fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
-    } catch (e) {}
-  }
+const writeJsonFile = (fileName, data) => {
+  if (!fsWritable) return;
+  try {
+    fs.writeFileSync(path.join(MOCK_DIR, fileName), JSON.stringify(data, null, 2));
+  } catch {}
 };
 
-// Initial local load (from fallbacks or memory)
-let localUsers = readJsonFile(USERS_FILE, []);
-let localOTPs = readJsonFile(OTPs_FILE, []);
-let localResets = readJsonFile(RESETS_FILE, []);
-let localPendingRegs = readJsonFile(PENDING_REGS_FILE, []);
-let localConsents = readJsonFile(CONSENTS_FILE, []);
-let localProjects = readJsonFile(PROJECTS_FILE, []);
-let localPayments = readJsonFile(PAYMENTS_FILE, []);
-let localMessages = readJsonFile(MESSAGES_FILE, []);
-let localEnquiries = readJsonFile(ENQUIRIES_FILE, []);
-let localTasks = readJsonFile(TASKS_FILE, []);
-let localLeaves = readJsonFile(LEAVES_FILE, []);
-let localPayslips = readJsonFile(PAYSLIPS_FILE, []);
-let localFeedbacks = readJsonFile(FEEDBACKS_FILE, []);
-let localDeliveries = readJsonFile(DELIVERIES_FILE, []);
-let localNotifications = readJsonFile(NOTIFICATIONS_FILE, []);
-let localQuotations = readJsonFile(QUOTATIONS_FILE, []);
-let localPushSubs = readJsonFile(PUSH_SUBS_FILE, []);
+const toDateIfTimestamp = (val) => {
+  if (!val) return null;
+  if (typeof val.toDate === 'function') return val.toDate();
+  return new Date(val);
+};
+
+const matchesField = (doc, field, value) => {
+  const val = doc ? doc[field] : undefined;
+  if (typeof val === 'string' && typeof value === 'string') {
+    return val.trim().toLowerCase() === value.trim().toLowerCase();
+  }
+  return val === value;
+};
+
+/**
+ * Creates a Firestore-first repository for a collection, with local JSON fallback
+ * only when Firebase Admin SDK is not configured.
+ */
+const createCollectionStore = ({
+  collection,
+  backupFile,
+  broadcastTopic = null,
+  prependOnInsert = false,
+  maxLocalItems = null,
+  normalizeDoc = null,
+}) => {
+  const mapDoc = (doc) => {
+    const raw = { id: doc.id, ...doc.data() };
+    return normalizeDoc ? normalizeDoc(raw) : raw;
+  };
+
+  const find = async () => {
+    if (db) {
+      const snap = await db.collection(collection).get();
+      return snap.docs.map(mapDoc);
+    }
+    const items = readJsonFile(backupFile, []);
+    return normalizeDoc ? items.map(normalizeDoc) : items;
+  };
+
+  const findOne = async (field, value) => {
+    if (value === undefined || value === null) return null;
+    if (db) {
+      const trimmed = typeof value === 'string' ? value.trim() : value;
+      if (field === 'id' && typeof trimmed === 'string' && trimmed) {
+        const direct = await db.collection(collection).doc(trimmed).get();
+        if (direct.exists) return mapDoc(direct);
+      }
+      const exactSnap = await db.collection(collection).where(field, '==', trimmed).limit(1).get();
+      if (!exactSnap.empty) return mapDoc(exactSnap.docs[0]);
+
+      if (typeof trimmed === 'string') {
+        const lower = trimmed.toLowerCase();
+        if (lower !== trimmed) {
+          const lowerSnap = await db.collection(collection).where(field, '==', lower).limit(1).get();
+          if (!lowerSnap.empty) return mapDoc(lowerSnap.docs[0]);
+        }
+        // Fallback case-insensitive scan when stored casing differs
+        const all = await find();
+        return all.find((item) => matchesField(item, field, trimmed)) || null;
+      }
+      return null;
+    }
+
+    const items = await find();
+    return items.find((item) => matchesField(item, field, value)) || null;
+  };
+
+  const save = async (id, data) => {
+    const docId = String(id).trim();
+    const record = { id: docId, ...data };
+    if (db) {
+      await db.collection(collection).doc(docId).set(record, { merge: true });
+    } else {
+      const items = readJsonFile(backupFile, []);
+      const idx = items.findIndex((item) => String(item.id || '').trim() === docId);
+      if (idx !== -1) {
+        items[idx] = record;
+      } else if (prependOnInsert) {
+        items.unshift(record);
+        if (maxLocalItems && items.length > maxLocalItems) {
+          items.length = maxLocalItems;
+        }
+      } else {
+        items.push(record);
+      }
+      writeJsonFile(backupFile, items);
+    }
+    if (broadcastTopic) broadcast(broadcastTopic);
+    return record;
+  };
+
+  const remove = async (id) => {
+    const targetId = String(id || '').trim();
+    if (!targetId) return false;
+    if (db) {
+      const ref = db.collection(collection).doc(targetId);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        const all = await find();
+        const match = all.find(
+          (item) => String(item.id || '').trim().toLowerCase() === targetId.toLowerCase()
+        );
+        if (!match) return false;
+        await db.collection(collection).doc(String(match.id)).delete();
+      } else {
+        await ref.delete();
+      }
+      if (broadcastTopic) broadcast(broadcastTopic);
+      return true;
+    }
+
+    const items = readJsonFile(backupFile, []);
+    const next = items.filter(
+      (item) => String(item.id || '').trim().toLowerCase() !== targetId.toLowerCase()
+    );
+    const removed = next.length < items.length;
+    if (removed) {
+      writeJsonFile(backupFile, next);
+      if (broadcastTopic) broadcast(broadcastTopic);
+    }
+    return removed;
+  };
+
+  return { find, findOne, save, delete: remove };
+};
+
+const createSingletonStore = ({ collection, docId = 'default', backupFile, defaults, broadcastTopic = null, onSaveTransform = null }) => {
+  const get = async () => {
+    if (db) {
+      const snap = await db.collection(collection).doc(docId).get();
+      if (snap.exists) {
+        return { ...defaults, ...snap.data(), id: snap.id };
+      }
+      return { ...defaults };
+    }
+    const stored = readJsonFile(backupFile, defaults);
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
+      return { ...defaults };
+    }
+    return { ...defaults, ...stored };
+  };
+
+  const save = async (data) => {
+    const current = await get();
+    const base = { ...defaults, ...current, ...data, id: docId, updatedAt: new Date().toISOString() };
+    const next = onSaveTransform ? onSaveTransform(base) : base;
+    if (db) {
+      await db.collection(collection).doc(docId).set(next, { merge: true });
+    } else {
+      writeJsonFile(backupFile, next);
+    }
+    if (broadcastTopic) broadcast(broadcastTopic);
+    return next;
+  };
+
+  return { get, save };
+};
+
 const DEFAULT_PAYMENT_SETTINGS = {
   id: 'default',
   upiId: '',
@@ -161,12 +260,9 @@ const DEFAULT_PAYMENT_SETTINGS = {
   ifsc: '',
   qrImageUrl: '',
   notes: 'Please include your Invoice Number in the payment remarks and upload the screenshot below.',
-  advancePercent: 40
+  advancePercent: 40,
 };
-let localPaymentSettings = readJsonFile(PAYMENT_SETTINGS_FILE, DEFAULT_PAYMENT_SETTINGS);
-if (!localPaymentSettings || typeof localPaymentSettings !== 'object' || Array.isArray(localPaymentSettings)) {
-  localPaymentSettings = { ...DEFAULT_PAYMENT_SETTINGS };
-}
+
 const DEFAULT_PRICING_CONFIG = {
   id: 'default',
   currency: 'INR',
@@ -179,7 +275,7 @@ const DEFAULT_PRICING_CONFIG = {
     { id: 'svc_invitation', name: 'Invitation Design', basePrice: 999, description: 'Custom digital & print-ready invitation designs', active: true },
     { id: 'svc_report', name: 'Project Report', basePrice: 1500, description: 'Structured technical documentation, SRS, and academic/project report', active: true },
     { id: 'svc_uiux', name: 'UI/UX Design', basePrice: 8999, description: 'Wireframes, design system, and high-fidelity interactive prototypes', active: true },
-    { id: 'svc_ml', name: 'Machine Learning', basePrice: 20000, description: 'Custom predictive ML models, training pipelines, and inference APIs', active: true }
+    { id: 'svc_ml', name: 'Machine Learning', basePrice: 20000, description: 'Custom predictive ML models, training pipelines, and inference APIs', active: true },
   ],
   features: [
     { id: 'feat_auth', name: 'Authentication & Role-Based Access', price: 2500, active: true },
@@ -189,782 +285,291 @@ const DEFAULT_PRICING_CONFIG = {
     { id: 'feat_chat', name: 'Real-Time Chat & Notifications', price: 3000, active: true },
     { id: 'feat_cloud', name: 'Cloud Deployment & CI/CD Pipeline', price: 2500, active: true },
     { id: 'feat_ai_auto', name: 'AI Workflow Automation', price: 5000, active: true },
-    { id: 'feat_reports', name: 'Custom PDF & Analytics Export', price: 2000, active: true }
+    { id: 'feat_reports', name: 'Custom PDF & Analytics Export', price: 2000, active: true },
   ],
   optionalServices: [
     { id: 'opt_express', name: 'Priority Express Delivery', price: 4000, active: true },
     { id: 'opt_maintenance', name: 'Extended 6-Month Support & Maintenance', price: 5000, active: true },
     { id: 'opt_seo', name: 'SEO & Performance Optimization', price: 2500, active: true },
-    { id: 'opt_handover', name: 'Full Source Code & Architecture Documentation', price: 1500, active: true }
+    { id: 'opt_handover', name: 'Full Source Code & Architecture Documentation', price: 1500, active: true },
   ],
   discounts: [
     { id: 'disc_bundle', code: 'BUNDLE10', name: 'Multi-Service Bundle (2+ Services)', type: 'percent', value: 10, minServices: 2, autoApply: true, active: true },
-    { id: 'disc_startup', code: 'ZENTRIO500', name: 'Startup Launch Offer', type: 'flat', value: 500, minServices: 1, autoApply: false, active: true }
+    { id: 'disc_startup', code: 'ZENTRIO500', name: 'Startup Launch Offer', type: 'flat', value: 500, minServices: 1, autoApply: false, active: true },
   ],
   complexityMultipliers: {
     basic: 0,
     intermediate: 0.2,
-    advanced: 0.4
+    advanced: 0.4,
   },
   perExtraModulePrice: 500,
   includedBaseModules: 5,
   defaultPaymentMilestones: [
     { label: 'Initial Advance', percentage: 40 },
     { label: 'Development Milestone', percentage: 30 },
-    { label: 'Final Delivery', percentage: 30 }
+    { label: 'Final Delivery', percentage: 30 },
   ],
-  updatedAt: new Date().toISOString()
+  updatedAt: new Date().toISOString(),
 };
-let localPricingConfig = readJsonFile(PRICING_CONFIG_FILE, DEFAULT_PRICING_CONFIG);
-if (!localPricingConfig || !Array.isArray(localPricingConfig.services) || localPricingConfig.services.length === 0) {
-  localPricingConfig = DEFAULT_PRICING_CONFIG;
-}
 
-// Database sync handler (called from server.js startup)
+const usersBase = createCollectionStore({ collection: 'users', backupFile: 'users_db_backup.json' });
+const projectsStore = createCollectionStore({ collection: 'projects', backupFile: 'projects_db_backup.json', broadcastTopic: 'projects' });
+const paymentsStore = createCollectionStore({
+  collection: 'payments',
+  backupFile: 'payments_db_backup.json',
+  broadcastTopic: 'payments',
+  normalizeDoc: (d) => ({ ...d, date: d.date ? toDateIfTimestamp(d.date) : new Date() }),
+});
+const messagesStore = createCollectionStore({
+  collection: 'messages',
+  backupFile: 'messages_db_backup.json',
+  broadcastTopic: 'messages',
+  normalizeDoc: (d) => ({ ...d, timestamp: d.timestamp ? toDateIfTimestamp(d.timestamp) : new Date() }),
+});
+const enquiriesStore = createCollectionStore({ collection: 'enquiries', backupFile: 'enquiries_db_backup.json', broadcastTopic: 'enquiries' });
+const tasksStore = createCollectionStore({ collection: 'tasks', backupFile: 'tasks_db_backup.json', broadcastTopic: 'tasks' });
+const deliveriesStore = createCollectionStore({ collection: 'deliveries', backupFile: 'deliveries_db_backup.json', broadcastTopic: 'deliveries' });
+const notificationsStore = createCollectionStore({
+  collection: 'notifications',
+  backupFile: 'notifications_db_backup.json',
+  broadcastTopic: 'notifications',
+  prependOnInsert: true,
+  maxLocalItems: 500,
+});
+const quotationsStore = createCollectionStore({
+  collection: 'quotations',
+  backupFile: 'quotations_db_backup.json',
+  broadcastTopic: 'quotations',
+  prependOnInsert: true,
+});
+const leavesStore = createCollectionStore({ collection: 'leaves', backupFile: 'leaves_db_backup.json', broadcastTopic: 'leaves' });
+const payslipsStore = createCollectionStore({ collection: 'payslips', backupFile: 'payslips_db_backup.json', broadcastTopic: 'payslips' });
+const feedbacksStore = createCollectionStore({ collection: 'feedbacks', backupFile: 'feedbacks_db_backup.json' });
+const pushSubscriptionsStore = createCollectionStore({ collection: 'push_subscriptions', backupFile: 'push_subscriptions_backup.json' });
+const consentsStore = createCollectionStore({ collection: 'consents', backupFile: 'consents_db_backup.json' });
+
+const createEmailKeyedStore = ({ collection, backupFile, normalizeDoc }) => ({
+  findOne: async (email) => {
+    if (!email) return null;
+    const target = email.trim().toLowerCase();
+    if (db) {
+      const snap = await db.collection(collection).doc(target).get();
+      if (!snap.exists) return null;
+      return normalizeDoc({ email: snap.id, ...snap.data() });
+    }
+    const items = readJsonFile(backupFile, []);
+    const found = items.find((item) => item.email && item.email.trim().toLowerCase() === target);
+    return found ? normalizeDoc(found) : null;
+  },
+  save: async (email, data) => {
+    const target = email.trim().toLowerCase();
+    const record = { email: target, ...data };
+    if (db) {
+      await db.collection(collection).doc(target).set(record);
+    } else {
+      const items = readJsonFile(backupFile, []);
+      const idx = items.findIndex((item) => item.email && item.email.trim().toLowerCase() === target);
+      if (idx !== -1) items[idx] = record;
+      else items.push(record);
+      writeJsonFile(backupFile, items);
+    }
+  },
+  delete: async (email) => {
+    const target = (email || '').trim().toLowerCase();
+    if (!target) return;
+    if (db) {
+      await db.collection(collection).doc(target).delete();
+    } else {
+      const items = readJsonFile(backupFile, []);
+      const next = items.filter((item) => !(item.email && item.email.trim().toLowerCase() === target));
+      writeJsonFile(backupFile, next);
+    }
+  },
+});
+
+// Seed initial users into an empty Firestore project if needed (no in-memory caching)
 const initializeFirestoreSync = async () => {
   if (!db) return;
   try {
-    console.log('🔄 Initializing high-speed parallel Firestore synchronization...');
-
-    const collections = [
-      'users', 'otps', 'resets', 'pending_registrations', 'consents', 'projects', 'payments', 
-      'messages', 'enquiries', 'tasks', 'leaves', 'payslips', 'feedbacks', 'deliveries', 'notifications', 'quotations', 'pricing_config'
-    ];
-
-    const results = await Promise.allSettled(
-      collections.map(col => db.collection(col).get())
-    );
-
-    const [
-      usersRes, otpsRes, resetsRes, pendingRegsRes, consentsRes, projectsRes, paymentsRes,
-      messagesRes, enquiriesRes, tasksRes, leavesRes, payslipsRes, feedbacksRes, deliveriesRes, notificationsRes, quotationsRes, pricingConfigRes
-    ] = results;
-
-    // 1. Users
-    if (usersRes.status === 'fulfilled' && !usersRes.value.empty) {
-      localUsers = usersRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(USERS_FILE, localUsers);
-      console.log(`✅ Synced ${localUsers.length} users from Firestore.`);
-    } else if (usersRes.status === 'fulfilled' && usersRes.value.empty && localUsers.length > 0) {
-      console.log('🌱 Seeding default users to Firestore...');
-      const batch = db.batch();
-      for (const u of localUsers) {
-        batch.set(db.collection('users').doc(u.id), u);
-      }
-      batch.commit().catch(e => console.warn('User seed batch warning:', e.message));
-    }
-
-    // 2. OTPs
-    if (otpsRes.status === 'fulfilled' && !otpsRes.value.empty) {
-      localOTPs = otpsRes.value.docs.map(doc => {
-        const data = doc.data();
-        return {
-          email: doc.id,
-          ...data,
-          expiresAt: data.expiresAt ? (data.expiresAt.toDate ? data.expiresAt.toDate().toISOString() : data.expiresAt) : '',
-          cooldownUntil: data.cooldownUntil ? (data.cooldownUntil.toDate ? data.cooldownUntil.toDate().toISOString() : data.cooldownUntil) : ''
-        };
-      });
-    }
-
-    // 3. Resets
-    if (resetsRes.status === 'fulfilled' && !resetsRes.value.empty) {
-      localResets = resetsRes.value.docs.map(doc => {
-        const data = doc.data();
-        return {
-          email: doc.id,
-          ...data,
-          expiresAt: data.expiresAt ? (data.expiresAt.toDate ? data.expiresAt.toDate().toISOString() : data.expiresAt) : ''
-        };
-      });
-    }
-
-    // 3.5 Pending Google Registrations
-    if (pendingRegsRes.status === 'fulfilled' && !pendingRegsRes.value.empty) {
-      localPendingRegs = pendingRegsRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(PENDING_REGS_FILE, localPendingRegs);
-    }
-
-    // 3.6 Consent Records
-    if (consentsRes.status === 'fulfilled' && !consentsRes.value.empty) {
-      localConsents = consentsRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(CONSENTS_FILE, localConsents);
-    }
-
-    // 4. Projects
-    if (projectsRes.status === 'fulfilled' && !projectsRes.value.empty) {
-      localProjects = projectsRes.value.docs.map(doc => doc.data());
-      writeJsonFile(PROJECTS_FILE, localProjects);
-      console.log(`✅ Synced ${localProjects.length} projects from Firestore.`);
-    }
-
-    // 5. Payments
-    if (paymentsRes.status === 'fulfilled' && !paymentsRes.value.empty) {
-      localPayments = paymentsRes.value.docs.map(doc => {
-        const data = doc.data();
-        return {
-          ...data,
-          date: data.date ? (data.date.toDate ? data.date.toDate() : new Date(data.date)) : new Date()
-        };
-      });
-      writeJsonFile(PAYMENTS_FILE, localPayments);
-      console.log(`✅ Synced ${localPayments.length} payments from Firestore.`);
-    }
-
-    // 6. Messages
-    if (messagesRes.status === 'fulfilled' && !messagesRes.value.empty) {
-      localMessages = messagesRes.value.docs.map(doc => {
-        const data = doc.data();
-        return {
-          ...data,
-          timestamp: data.timestamp ? (data.timestamp.toDate ? data.timestamp.toDate() : new Date(data.timestamp)) : new Date()
-        };
-      });
-      writeJsonFile(MESSAGES_FILE, localMessages);
-      console.log(`✅ Synced ${localMessages.length} messages from Firestore.`);
-    }
-
-    // 7. Enquiries
-    if (enquiriesRes.status === 'fulfilled' && !enquiriesRes.value.empty) {
-      localEnquiries = enquiriesRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(ENQUIRIES_FILE, localEnquiries);
-    }
-
-    // 8. Tasks
-    if (tasksRes.status === 'fulfilled' && !tasksRes.value.empty) {
-      localTasks = tasksRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(TASKS_FILE, localTasks);
-    }
-
-    // 9. Leaves
-    if (leavesRes.status === 'fulfilled' && !leavesRes.value.empty) {
-      localLeaves = leavesRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(LEAVES_FILE, localLeaves);
-    }
-
-    // 10. Payslips
-    if (payslipsRes.status === 'fulfilled' && !payslipsRes.value.empty) {
-      localPayslips = payslipsRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(PAYSLIPS_FILE, localPayslips);
-    }
-
-    // 11. Feedbacks
-    if (feedbacksRes.status === 'fulfilled' && !feedbacksRes.value.empty) {
-      localFeedbacks = feedbacksRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(FEEDBACKS_FILE, localFeedbacks);
-    }
-
-    // 12. Deliveries
-    if (deliveriesRes && deliveriesRes.status === 'fulfilled' && !deliveriesRes.value.empty) {
-      localDeliveries = deliveriesRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(DELIVERIES_FILE, localDeliveries);
-    }
-
-    // 13. Notifications
-    if (notificationsRes && notificationsRes.status === 'fulfilled' && !notificationsRes.value.empty) {
-      localNotifications = notificationsRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(NOTIFICATIONS_FILE, localNotifications);
-    }
-
-    // 14. Quotations
-    if (quotationsRes && quotationsRes.status === 'fulfilled' && !quotationsRes.value.empty) {
-      localQuotations = quotationsRes.value.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      writeJsonFile(QUOTATIONS_FILE, localQuotations);
-    }
-
-    // 15. Pricing Config
-    if (pricingConfigRes && pricingConfigRes.status === 'fulfilled' && !pricingConfigRes.value.empty) {
-      const cfgDoc = pricingConfigRes.value.docs.find(d => d.id === 'default') || pricingConfigRes.value.docs[0];
-      if (cfgDoc) {
-        localPricingConfig = { id: cfgDoc.id, ...cfgDoc.data() };
-        writeJsonFile(PRICING_CONFIG_FILE, localPricingConfig);
+    const usersSnap = await db.collection('users').limit(1).get();
+    if (usersSnap.empty) {
+      const seedUsers = readJsonFile('users_db_backup.json', []);
+      if (Array.isArray(seedUsers) && seedUsers.length > 0) {
+        console.log(`🌱 Seeding ${seedUsers.length} default users to empty Firestore...`);
+        const batch = db.batch();
+        for (const u of seedUsers) {
+          if (u && u.id) {
+            batch.set(db.collection('users').doc(String(u.id)), u);
+          }
+        }
+        await batch.commit();
       }
     }
-
-    console.log('⚡ High-Speed Firestore Synchronization Completed (Zero Latency Active).');
   } catch (err) {
-    console.error('❌ Error during Firestore synchronization:', err.message);
+    console.error('❌ Error during Firestore initialization:', err.message);
   }
 };
 
-// High-Performance Zero-Latency Database API
+const pricingConfigStore = createSingletonStore({
+  collection: 'pricing_config',
+  docId: 'default',
+  backupFile: 'pricing_config_backup.json',
+  defaults: DEFAULT_PRICING_CONFIG,
+});
+
 const dbHelper = {
   users: {
-    find: async () => localUsers,
-    getAll: async () => localUsers,
-    findOne: async (field, value) => {
-      if (value === undefined || value === null) return null;
-      const target = typeof value === 'string' ? value.trim().toLowerCase() : value;
-      const localMatch = localUsers.find(u => {
-        const val = u[field];
-        if (typeof val === 'string' && typeof target === 'string') {
-          return val.trim().toLowerCase() === target;
-        }
-        return val === target;
-      });
-      if (localMatch) return localMatch;
-
-      if (db && typeof target === 'string') {
-        try {
-          if (field === 'email' || field === 'id') {
-            const docSnap = await db.collection('users').doc(target).get();
-            if (docSnap.exists) {
-              const found = { id: docSnap.id, ...docSnap.data() };
-              localUsers.push(found);
-              return found;
-            }
-          }
-          const snap = await db.collection('users').where(field, '==', typeof value === 'string' ? value.trim() : value).limit(1).get();
-          if (!snap.empty) {
-            const doc = snap.docs[0];
-            const found = { id: doc.id, ...doc.data() };
-            localUsers.push(found);
-            return found;
-          }
-        } catch (e) {
-          console.warn('Firestore users findOne fallback error:', e.message);
-        }
-      }
-      return null;
-    },
+    find: usersBase.find,
+    getAll: usersBase.find,
+    findOne: usersBase.findOne,
     findById: async (id) => {
       if (!id) return null;
-      const target = String(id).trim().toLowerCase();
-      const localMatch = localUsers.find(u => 
-        (u.id && String(u.id).trim().toLowerCase() === target) ||
-        (u.email && String(u.email).trim().toLowerCase() === target)
-      );
-      if (localMatch) return localMatch;
-
-      if (db) {
-        try {
-          const docSnap = await db.collection('users').doc(String(id).trim()).get();
-          if (docSnap.exists) {
-            const found = { id: docSnap.id, ...docSnap.data() };
-            localUsers.push(found);
-            return found;
-          }
-          const lowerSnap = await db.collection('users').doc(target).get();
-          if (lowerSnap.exists) {
-            const found = { id: lowerSnap.id, ...lowerSnap.data() };
-            localUsers.push(found);
-            return found;
-          }
-        } catch (e) {
-          console.warn('Firestore users findById fallback error:', e.message);
-        }
-      }
-      return null;
+      const byId = await usersBase.findOne('id', id);
+      if (byId) return byId;
+      return usersBase.findOne('email', id);
     },
-    save: async (id, userData) => {
-      const targetId = (id || '').trim().toLowerCase();
-      const existingIdx = localUsers.findIndex(u => 
-        (u.id && u.id.trim().toLowerCase() === targetId) ||
-        (u.email && u.email.trim().toLowerCase() === targetId)
-      );
-      const dataToSave = { id, ...userData };
-      if (existingIdx !== -1) {
-        localUsers[existingIdx] = dataToSave;
-      } else {
-        localUsers.push(dataToSave);
-      }
-      writeJsonFile(USERS_FILE, localUsers);
-      if (db) {
-        try {
-          await db.collection('users').doc(id).set(dataToSave, { merge: true });
-        } catch (e) {
-          console.warn('Firestore users sync error:', e.message);
-        }
-      }
-    },
-    delete: async (id) => {
-      const targetId = String(id || '').trim().toLowerCase();
-      if (!targetId) return false;
-      const beforeLen = localUsers.length;
-      localUsers = localUsers.filter(
-        (u) => String(u.id || '').trim().toLowerCase() !== targetId
-      );
-      writeJsonFile(USERS_FILE, localUsers);
-      if (db) {
-        try {
-          await db.collection('users').doc(String(id).trim()).delete();
-        } catch (e) {
-          console.warn('Firestore users delete error:', e.message);
-        }
-      }
-      return localUsers.length < beforeLen;
-    }
+    save: usersBase.save,
+    delete: usersBase.delete,
   },
   pendingRegistrations: {
     findByTokenHash: async (tokenHash) => {
       if (!tokenHash) return null;
-      const localMatch = localPendingRegs.find(r => r.tokenHash === tokenHash);
-      if (localMatch) return { ...localMatch };
       if (db) {
-        try {
-          const docSnap = await db.collection('pending_registrations').doc(tokenHash).get();
-          if (docSnap.exists) {
-            const found = { id: docSnap.id, ...docSnap.data() };
-            localPendingRegs.push(found);
-            return { ...found };
-          }
-        } catch (e) {
-          console.warn('Firestore pendingRegistrations lookup error:', e.message);
-        }
+        const snap = await db.collection('pending_registrations').doc(tokenHash).get();
+        return snap.exists ? { id: snap.id, ...snap.data() } : null;
       }
-      return null;
+      const items = readJsonFile('pending_registrations_db_backup.json', []);
+      const match = items.find((r) => r.tokenHash === tokenHash);
+      return match ? { ...match } : null;
     },
     save: async (tokenHash, record) => {
-      const now = Date.now();
-      localPendingRegs = localPendingRegs.filter(r => !r.expiresAt || new Date(r.expiresAt).getTime() > now || r.tokenHash === tokenHash);
       const dataToSave = { id: tokenHash, tokenHash, ...record };
-      const idx = localPendingRegs.findIndex(r => r.tokenHash === tokenHash);
-      if (idx !== -1) {
-        localPendingRegs[idx] = dataToSave;
-      } else {
-        localPendingRegs.push(dataToSave);
-      }
-      writeJsonFile(PENDING_REGS_FILE, localPendingRegs);
       if (db) {
-        try {
-          await db.collection('pending_registrations').doc(tokenHash).set(dataToSave);
-        } catch (e) {
-          console.warn('Firestore pendingRegistrations save error:', e.message);
-        }
+        await db.collection('pending_registrations').doc(tokenHash).set(dataToSave);
+        return;
       }
+      const now = Date.now();
+      const items = readJsonFile('pending_registrations_db_backup.json', []).filter(
+        (r) => !r.expiresAt || new Date(r.expiresAt).getTime() > now || r.tokenHash === tokenHash
+      );
+      const idx = items.findIndex((r) => r.tokenHash === tokenHash);
+      if (idx !== -1) items[idx] = dataToSave;
+      else items.push(dataToSave);
+      writeJsonFile('pending_registrations_db_backup.json', items);
     },
     consume: async (tokenHash) => {
       if (!tokenHash) return false;
       if (db) {
-        try {
-          const docRef = db.collection('pending_registrations').doc(tokenHash);
-          const consumedInTx = await db.runTransaction(async (tx) => {
-            const snap = await tx.get(docRef);
-            if (!snap.exists) return false;
-            const data = snap.data();
-            if (data.used) return false;
-            if (data.expiresAt && new Date(data.expiresAt).getTime() <= Date.now()) return false;
-            tx.update(docRef, { used: true, usedAt: new Date().toISOString() });
-            return true;
-          });
-          if (consumedInTx) {
-            const idx = localPendingRegs.findIndex(r => r.tokenHash === tokenHash);
-            if (idx !== -1) {
-              localPendingRegs[idx] = { ...localPendingRegs[idx], used: true, usedAt: new Date().toISOString() };
-              writeJsonFile(PENDING_REGS_FILE, localPendingRegs);
-            }
-          }
-          return consumedInTx;
-        } catch (e) {
-          console.warn('Firestore pendingRegistrations tx consume error:', e.message);
-        }
+        const docRef = db.collection('pending_registrations').doc(tokenHash);
+        return db.runTransaction(async (tx) => {
+          const snap = await tx.get(docRef);
+          if (!snap.exists) return false;
+          const data = snap.data();
+          if (data.used) return false;
+          if (data.expiresAt && new Date(data.expiresAt).getTime() <= Date.now()) return false;
+          tx.update(docRef, { used: true, usedAt: new Date().toISOString() });
+          return true;
+        });
       }
-      const idx = localPendingRegs.findIndex(r => r.tokenHash === tokenHash);
-      if (idx === -1) return false;
-      if (localPendingRegs[idx].used) return false;
+      const items = readJsonFile('pending_registrations_db_backup.json', []);
+      const idx = items.findIndex((r) => r.tokenHash === tokenHash);
+      if (idx === -1 || items[idx].used) return false;
       const now = Date.now();
-      if (localPendingRegs[idx].expiresAt && new Date(localPendingRegs[idx].expiresAt).getTime() <= now) {
-        return false;
-      }
-      localPendingRegs[idx] = {
-        ...localPendingRegs[idx],
-        used: true,
-        usedAt: new Date(now).toISOString()
-      };
-      writeJsonFile(PENDING_REGS_FILE, localPendingRegs);
+      if (items[idx].expiresAt && new Date(items[idx].expiresAt).getTime() <= now) return false;
+      items[idx] = { ...items[idx], used: true, usedAt: new Date(now).toISOString() };
+      writeJsonFile('pending_registrations_db_backup.json', items);
       return true;
     },
-    getAll: async () => localPendingRegs
+    getAll: async () => {
+      if (db) {
+        const snap = await db.collection('pending_registrations').get();
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      }
+      return readJsonFile('pending_registrations_db_backup.json', []);
+    },
   },
   consents: {
     findByUserId: async (userId) => {
       if (!userId) return [];
       const target = String(userId).trim().toLowerCase();
-      return localConsents.filter(c => c.userId && String(c.userId).trim().toLowerCase() === target);
+      if (db) {
+        const snap = await db.collection('consents').where('userId', '==', String(userId).trim()).get();
+        if (!snap.empty) return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      }
+      const all = await consentsStore.find();
+      return all.filter((c) => c.userId && String(c.userId).trim().toLowerCase() === target);
     },
     save: async (consentRecord) => {
       const id = consentRecord.id || `consent_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const dataToSave = { id, ...consentRecord };
-      localConsents.push(dataToSave);
-      writeJsonFile(CONSENTS_FILE, localConsents);
-      if (db) {
-        db.collection('consents').doc(id).set(dataToSave).catch(e => console.warn('Async Firestore consents sync error:', e.message));
-      }
-      return dataToSave;
+      return consentsStore.save(id, consentRecord);
     },
-    getAll: async () => localConsents
+    getAll: consentsStore.find,
   },
-  projects: {
-    find: async () => localProjects,
-    findOne: async (field, value) => {
-      if (value === undefined || value === null) return null;
-      const target = typeof value === 'string' ? value.trim().toLowerCase() : value;
-      return localProjects.find(p => {
-        const val = p[field];
-        if (typeof val === 'string' && typeof target === 'string') {
-          return val.trim().toLowerCase() === target;
-        }
-        return val === target;
-      }) || null;
-    },
-    save: async (id, projectData) => {
-      const existingIdx = localProjects.findIndex(p => p.id === id);
-      if (existingIdx !== -1) {
-        localProjects[existingIdx] = projectData;
-      } else {
-        localProjects.push(projectData);
-      }
-      writeJsonFile(PROJECTS_FILE, localProjects);
-      broadcast('projects');
-      if (db) {
-        db.collection('projects').doc(id).set(projectData).catch(e => console.warn('Async Firestore projects sync error:', e.message));
-      }
-    }
-  },
-  payments: {
-    find: async () => localPayments,
-    save: async (id, paymentData) => {
-      const existingIdx = localPayments.findIndex(p => p.id === id);
-      if (existingIdx !== -1) {
-        localPayments[existingIdx] = paymentData;
-      } else {
-        localPayments.push(paymentData);
-      }
-      writeJsonFile(PAYMENTS_FILE, localPayments);
-      broadcast('payments');
-      if (db) {
-        db.collection('payments').doc(id).set(paymentData).catch(e => console.warn('Async Firestore payments sync error:', e.message));
-      }
-    }
-  },
-  messages: {
-    find: async () => localMessages,
-    save: async (id, messageData) => {
-      const existingIdx = localMessages.findIndex(m => m.id === id);
-      if (existingIdx !== -1) {
-        localMessages[existingIdx] = messageData;
-      } else {
-        localMessages.push(messageData);
-      }
-      writeJsonFile(MESSAGES_FILE, localMessages);
-      broadcast('messages');
-      if (db) {
-        try {
-          db.collection('messages').doc(id).set(messageData).catch(e => console.warn('Async Firestore messages sync error:', e.message));
-        } catch (e) {
-          console.warn('Firestore messages sync validation error:', e.message);
-        }
-      }
-    }
-  },
-  otps: {
-    findOne: async (email) => {
-      if (!email) return null;
-      const target = email.trim().toLowerCase();
-      const local = localOTPs.find(o => o.email && o.email.trim().toLowerCase() === target);
-      if (local) {
-        return {
-          ...local,
-          expiresAt: local.expiresAt ? new Date(local.expiresAt) : null,
-          cooldownUntil: local.cooldownUntil ? new Date(local.cooldownUntil) : null
-        };
-      }
-      return null;
-    },
-    save: async (email, otpData) => {
-      const target = email.trim().toLowerCase();
-      const dataToSave = { email: target, ...otpData };
-      const existingIdx = localOTPs.findIndex(o => o.email && o.email.trim().toLowerCase() === target);
-      if (existingIdx !== -1) {
-        localOTPs[existingIdx] = dataToSave;
-      } else {
-        localOTPs.push(dataToSave);
-      }
-      writeJsonFile(OTPs_FILE, localOTPs);
-      if (db) {
-        db.collection('otps').doc(target).set(otpData).catch(e => console.warn('Async Firestore otps sync error:', e.message));
-      }
-    },
-    delete: async (email) => {
-      const target = (email || '').trim().toLowerCase();
-      localOTPs = localOTPs.filter(o => !(o.email && o.email.trim().toLowerCase() === target));
-      writeJsonFile(OTPs_FILE, localOTPs);
-      if (db) {
-        db.collection('otps').doc(target).delete().catch(() => {});
-      }
-    }
-  },
-  resets: {
-    findOne: async (email) => {
-      if (!email) return null;
-      const target = email.trim().toLowerCase();
-      const local = localResets.find(r => r.email && r.email.trim().toLowerCase() === target);
-      if (local) {
-        return {
-          ...local,
-          expiresAt: local.expiresAt ? new Date(local.expiresAt) : null
-        };
-      }
-      return null;
-    },
-    save: async (email, resetData) => {
-      const target = email.trim().toLowerCase();
-      const dataToSave = { email: target, ...resetData };
-      const existingIdx = localResets.findIndex(r => r.email && r.email.trim().toLowerCase() === target);
-      if (existingIdx !== -1) {
-        localResets[existingIdx] = dataToSave;
-      } else {
-        localResets.push(dataToSave);
-      }
-      writeJsonFile(RESETS_FILE, localResets);
-      if (db) {
-        db.collection('resets').doc(target).set(resetData).catch(e => console.warn('Async Firestore resets sync error:', e.message));
-      }
-    },
-    delete: async (email) => {
-      const target = (email || '').trim().toLowerCase();
-      localResets = localResets.filter(r => !(r.email && r.email.trim().toLowerCase() === target));
-      writeJsonFile(RESETS_FILE, localResets);
-      if (db) {
-        db.collection('resets').doc(target).delete().catch(() => {});
-      }
-    }
-  },
-  enquiries: {
-    find: async () => localEnquiries,
-    save: async (id, enquiryData) => {
-      const existingIdx = localEnquiries.findIndex(e => e.id === id);
-      if (existingIdx !== -1) {
-        localEnquiries[existingIdx] = enquiryData;
-      } else {
-        localEnquiries.push(enquiryData);
-      }
-      writeJsonFile(ENQUIRIES_FILE, localEnquiries);
-      broadcast('enquiries');
-      if (db) {
-        db.collection('enquiries').doc(id).set(enquiryData).catch(e => console.warn('Async Firestore enquiries sync error:', e.message));
-      }
-    }
-  },
-  tasks: {
-    find: async () => localTasks,
-    findOne: async (field, value) => {
-      if (value === undefined || value === null) return null;
-      const target = typeof value === 'string' ? value.trim().toLowerCase() : value;
-      return localTasks.find(t => {
-        const val = t[field];
-        if (typeof val === 'string' && typeof target === 'string') {
-          return val.trim().toLowerCase() === target;
-        }
-        return val === target;
-      }) || null;
-    },
-    save: async (id, taskData) => {
-      const existingIdx = localTasks.findIndex(t => t.id === id);
-      if (existingIdx !== -1) {
-        localTasks[existingIdx] = taskData;
-      } else {
-        localTasks.push(taskData);
-      }
-      writeJsonFile(TASKS_FILE, localTasks);
-      broadcast('tasks');
-      if (db) {
-        db.collection('tasks').doc(id).set(taskData).catch(e => console.warn('Async Firestore tasks sync error:', e.message));
-      }
-    }
-  },
-  deliveries: {
-    find: async () => localDeliveries,
-    findOne: async (field, value) => {
-      if (value === undefined || value === null) return null;
-      const target = typeof value === 'string' ? value.trim().toLowerCase() : value;
-      return localDeliveries.find(d => {
-        const val = d[field];
-        if (typeof val === 'string' && typeof target === 'string') {
-          return val.trim().toLowerCase() === target;
-        }
-        return val === target;
-      }) || null;
-    },
-    save: async (id, deliveryData) => {
-      const existingIdx = localDeliveries.findIndex(d => d.id === id);
-      if (existingIdx !== -1) {
-        localDeliveries[existingIdx] = deliveryData;
-      } else {
-        localDeliveries.push(deliveryData);
-      }
-      writeJsonFile(DELIVERIES_FILE, localDeliveries);
-      broadcast('deliveries');
-      if (db) {
-        db.collection('deliveries').doc(id).set(deliveryData).catch(e => console.warn('Async Firestore deliveries sync error:', e.message));
-      }
-    }
-  },
+  projects: projectsStore,
+  payments: paymentsStore,
+  messages: messagesStore,
+  otps: createEmailKeyedStore({
+    collection: 'otps',
+    backupFile: 'otp_db_backup.json',
+    normalizeDoc: (d) => ({
+      ...d,
+      expiresAt: d.expiresAt ? toDateIfTimestamp(d.expiresAt) : null,
+      cooldownUntil: d.cooldownUntil ? toDateIfTimestamp(d.cooldownUntil) : null,
+    }),
+  }),
+  resets: createEmailKeyedStore({
+    collection: 'resets',
+    backupFile: 'reset_db_backup.json',
+    normalizeDoc: (d) => ({
+      ...d,
+      expiresAt: d.expiresAt ? toDateIfTimestamp(d.expiresAt) : null,
+    }),
+  }),
+  enquiries: enquiriesStore,
+  tasks: tasksStore,
+  deliveries: deliveriesStore,
   notifications: {
-    find: async () => localNotifications,
-    save: async (id, notifData) => {
-      const existingIdx = localNotifications.findIndex(n => n.id === id);
-      if (existingIdx !== -1) {
-        localNotifications[existingIdx] = notifData;
-      } else {
-        localNotifications.unshift(notifData);
-        if (localNotifications.length > 500) {
-          localNotifications = localNotifications.slice(0, 500);
-        }
-      }
-      writeJsonFile(NOTIFICATIONS_FILE, localNotifications);
-      broadcast('notifications');
-      if (db) {
-        db.collection('notifications').doc(id).set(notifData).catch(e => console.warn('Async Firestore notifications sync error:', e.message));
-      }
-    },
+    find: notificationsStore.find,
+    save: notificationsStore.save,
     saveAll: async (nextList) => {
-      localNotifications = nextList;
-      writeJsonFile(NOTIFICATIONS_FILE, localNotifications);
-      broadcast('notifications');
-    }
-  },
-  quotations: {
-    find: async () => localQuotations,
-    findOne: async (field, value) => {
-      if (value === undefined || value === null) return null;
-      const target = typeof value === 'string' ? value.trim().toLowerCase() : value;
-      return localQuotations.find(q => {
-        const val = q[field];
-        if (typeof val === 'string' && typeof target === 'string') {
-          return val.trim().toLowerCase() === target;
+      const list = Array.isArray(nextList) ? nextList : [];
+      if (db) {
+        const batch = db.batch();
+        for (const item of list) {
+          if (item && item.id) {
+            batch.set(db.collection('notifications').doc(String(item.id)), item, { merge: true });
+          }
         }
-        return val === target;
-      }) || null;
-    },
-    save: async (id, quotationData) => {
-      const idx = localQuotations.findIndex(q => q.id === id);
-      if (idx !== -1) {
-        localQuotations[idx] = quotationData;
+        await batch.commit();
       } else {
-        localQuotations.unshift(quotationData);
+        writeJsonFile('notifications_db_backup.json', list);
       }
-      writeJsonFile(QUOTATIONS_FILE, localQuotations);
-      broadcast('quotations');
-      if (db) {
-        db.collection('quotations').doc(id).set(quotationData).catch(e => console.warn('Async Firestore quotations sync error:', e.message));
-      }
+      broadcast('notifications');
     },
-    delete: async (id) => {
-      const targetId = String(id || '').trim().toLowerCase();
-      if (!targetId) return false;
-      const beforeLen = localQuotations.length;
-      localQuotations = localQuotations.filter(
-        (q) => String(q.id || '').trim().toLowerCase() !== targetId
-      );
-      writeJsonFile(QUOTATIONS_FILE, localQuotations);
-      broadcast('quotations');
-      if (db) {
-        db.collection('quotations').doc(String(id).trim()).delete().catch(() => {});
-      }
-      return localQuotations.length < beforeLen;
-    }
   },
+  quotations: quotationsStore,
   pricingConfig: {
-    get: async () => localPricingConfig,
-    save: async (configData) => {
-      localPricingConfig = { ...configData, id: 'default', updatedAt: new Date().toISOString() };
-      writeJsonFile(PRICING_CONFIG_FILE, localPricingConfig);
-      if (db) {
-        db.collection('pricing_config').doc('default').set(localPricingConfig).catch(e => console.warn('Async Firestore pricing_config sync error:', e.message));
+    get: async () => {
+      const cfg = await pricingConfigStore.get();
+      if (!cfg || !Array.isArray(cfg.services) || cfg.services.length === 0) {
+        return { ...DEFAULT_PRICING_CONFIG };
       }
-      return localPricingConfig;
-    }
-  },
-  leaves: {
-    find: async () => localLeaves,
-    save: async (id, leaveData) => {
-      const existingIdx = localLeaves.findIndex(l => l.id === id);
-      if (existingIdx !== -1) {
-        localLeaves[existingIdx] = leaveData;
-      } else {
-        localLeaves.push(leaveData);
-      }
-      writeJsonFile(LEAVES_FILE, localLeaves);
-      broadcast('leaves');
-      if (db) {
-        db.collection('leaves').doc(id).set(leaveData).catch(e => console.warn('Async Firestore leaves sync error:', e.message));
-      }
-    }
-  },
-  payslips: {
-    find: async () => localPayslips,
-    save: async (id, payslipData) => {
-      const existingIdx = localPayslips.findIndex(p => p.id === id);
-      if (existingIdx !== -1) {
-        localPayslips[existingIdx] = payslipData;
-      } else {
-        localPayslips.push(payslipData);
-      }
-      writeJsonFile(PAYSLIPS_FILE, localPayslips);
-      broadcast('payslips');
-      if (db) {
-        db.collection('payslips').doc(id).set(payslipData).catch(e => console.warn('Async Firestore payslips sync error:', e.message));
-      }
-    }
-  },
-  feedbacks: {
-    find: async () => localFeedbacks,
-    save: async (id, feedbackData) => {
-      const existingIdx = localFeedbacks.findIndex(f => f.id === id);
-      if (existingIdx !== -1) {
-        localFeedbacks[existingIdx] = feedbackData;
-      } else {
-        localFeedbacks.push(feedbackData);
-      }
-      writeJsonFile(FEEDBACKS_FILE, localFeedbacks);
-      if (db) {
-        db.collection('feedbacks').doc(id).set(feedbackData).catch(e => console.warn('Async Firestore feedbacks sync error:', e.message));
-      }
-    }
-  },
-  pushSubscriptions: {
-    find: async () => localPushSubs,
-    save: async (id, subData) => {
-      const record = { id, ...subData };
-      const idx = localPushSubs.findIndex(s => s.id === id);
-      if (idx !== -1) localPushSubs[idx] = record;
-      else localPushSubs.push(record);
-      writeJsonFile(PUSH_SUBS_FILE, localPushSubs);
-      if (db) {
-        db.collection('push_subscriptions').doc(id).set(record).catch(e => console.warn('Async Firestore push_subscriptions sync error:', e.message));
-      }
-      return record;
+      return cfg;
     },
-    delete: async (id) => {
-      const before = localPushSubs.length;
-      localPushSubs = localPushSubs.filter(s => s.id !== id);
-      writeJsonFile(PUSH_SUBS_FILE, localPushSubs);
-      if (db) {
-        db.collection('push_subscriptions').doc(String(id)).delete().catch(() => {});
-      }
-      return localPushSubs.length < before;
-    }
+    save: pricingConfigStore.save,
   },
-  paymentSettings: {
-    get: async () => ({ ...DEFAULT_PAYMENT_SETTINGS, ...(localPaymentSettings || {}) }),
-    save: async (data) => {
-      localPaymentSettings = {
-        ...DEFAULT_PAYMENT_SETTINGS,
-        ...(localPaymentSettings || {}),
-        ...data,
-        id: 'default',
-        advancePercent: 40,
-        updatedAt: new Date().toISOString()
-      };
-      writeJsonFile(PAYMENT_SETTINGS_FILE, localPaymentSettings);
-      broadcast('payments');
-      if (db) {
-        db.collection('payment_settings').doc('default').set(localPaymentSettings).catch(e => console.warn('Async Firestore payment_settings sync error:', e.message));
-      }
-      return localPaymentSettings;
-    }
-  }
+  leaves: leavesStore,
+  payslips: payslipsStore,
+  feedbacks: feedbacksStore,
+  pushSubscriptions: pushSubscriptionsStore,
+  paymentSettings: createSingletonStore({
+    collection: 'payment_settings',
+    docId: 'default',
+    backupFile: 'payment_settings_backup.json',
+    defaults: DEFAULT_PAYMENT_SETTINGS,
+    broadcastTopic: 'payments',
+    onSaveTransform: (next) => ({ ...next, advancePercent: 40 }),
+  }),
 };
 
 module.exports = {
@@ -972,5 +577,5 @@ module.exports = {
   auth,
   bucket,
   dbHelper,
-  initializeFirestoreSync
+  initializeFirestoreSync,
 };

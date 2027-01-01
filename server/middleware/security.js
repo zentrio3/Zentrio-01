@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const jwt = require('jsonwebtoken');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { db, dbHelper } = require('../database/db');
 
 const getJwtSecret = () => {
@@ -189,46 +190,19 @@ const originCheck = (req, res, next) => {
   return next();
 };
 
-// Memory-based Rate Limiter Store
-const rateLimitStore = {};
-
-// Periodically clean up expired entries to handle high traffic safely without memory leaks
-setInterval(() => {
-  const now = Date.now();
-  for (const key in rateLimitStore) {
-    if (rateLimitStore[key].resetTime < now) {
-      delete rateLimitStore[key];
+// Unified Rate Limiter powered by express-rate-limit
+const rateLimiter = (options = {}) => {
+  return rateLimit({
+    windowMs: options.windowMs || 60000,
+    max: options.max || 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => `${options.prefix || 'req'}:${ipKeyGenerator(req.ip || req.socket?.remoteAddress || '127.0.0.1')}`,
+    message: {
+      success: false,
+      message: options.message || 'Too many requests. Please try again later.'
     }
-  }
-}, 60000).unref();
-
-const rateLimiter = (options) => {
-  return (req, res, next) => {
-    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
-    const key = `${options.prefix || 'req'}:${ip}`;
-    const now = Date.now();
-
-    if (!rateLimitStore[key]) {
-      rateLimitStore[key] = { count: 1, resetTime: now + (options.windowMs || 60000) };
-      return next();
-    }
-
-    const record = rateLimitStore[key];
-    if (now > record.resetTime) {
-      record.count = 1;
-      record.resetTime = now + (options.windowMs || 60000);
-      return next();
-    }
-
-    record.count++;
-    if (record.count > (options.max || 60)) {
-      return res.status(429).json({
-        success: false,
-        message: options.message || 'Too many requests. Please try again later.'
-      });
-    }
-    next();
-  };
+  });
 };
 
 // Input validation helpers

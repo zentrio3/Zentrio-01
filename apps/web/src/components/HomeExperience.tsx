@@ -53,6 +53,7 @@ export const HomeExperience: React.FC = () => {
   const [frameIndex, setFrameIndex] = useState(0);
   const [heroScrollFade, setHeroScrollFade] = useState(1);
   const [isDesktop, setIsDesktop] = useState(true);
+  const [modelsReady, setModelsReady] = useState(false);
 
   const cursorRef = useRef({ x: -9, y: -9 });
   const scrollDockRef = useRef(0);
@@ -62,14 +63,18 @@ export const HomeExperience: React.FC = () => {
   const heroNameSlotRef = useRef<HTMLDivElement>(null);
   const cornerNameSlotRef = useRef<HTMLDivElement>(null);
 
-  // Every-refresh rapid kinetic preview -> morph -> solo 3D logo -> full reveal
+  // Play kinetic intro once per session (skipped on return visits & reduced-motion, skippable via click/Escape)
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let alreadySeen = false;
+    try {
+      alreadySeen = window.sessionStorage.getItem('zentrio_home_intro_seen') === '1';
+    } catch {}
 
-    if (prefersReduced) {
+    if (prefersReduced || alreadySeen) {
       document.documentElement.classList.remove('zentrio-intro-locked');
       setIntroPhase('revealed');
       return;
@@ -81,6 +86,15 @@ export const HomeExperience: React.FC = () => {
       setFrameIndex((i) => (i + 1) % KINETIC_FRAMES.length);
     }, 155);
 
+    const finishIntro = () => {
+      window.clearInterval(cycleTimer);
+      try {
+        window.sessionStorage.setItem('zentrio_home_intro_seen', '1');
+      } catch {}
+      document.documentElement.classList.remove('zentrio-intro-locked');
+      setIntroPhase('revealed');
+    };
+
     const morphTimer = window.setTimeout(() => {
       window.clearInterval(cycleTimer);
       setIntroPhase('morph');
@@ -90,16 +104,24 @@ export const HomeExperience: React.FC = () => {
       setIntroPhase('logo_solo');
     }, 1700);
 
-    const revealTimer = window.setTimeout(() => {
-      document.documentElement.classList.remove('zentrio-intro-locked');
-      setIntroPhase('revealed');
-    }, 2500);
+    const revealTimer = window.setTimeout(finishIntro, 2500);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        window.clearTimeout(morphTimer);
+        window.clearTimeout(soloTimer);
+        window.clearTimeout(revealTimer);
+        finishIntro();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
 
     return () => {
       window.clearInterval(cycleTimer);
       window.clearTimeout(morphTimer);
       window.clearTimeout(soloTimer);
       window.clearTimeout(revealTimer);
+      window.removeEventListener('keydown', onKeyDown);
       document.documentElement.classList.remove('zentrio-intro-locked');
     };
   }, []);
@@ -160,15 +182,23 @@ export const HomeExperience: React.FC = () => {
           cornerSlotRef={cornerLogoSlotRef}
           heroNameSlotRef={heroNameSlotRef}
           cornerNameSlotRef={cornerNameSlotRef}
+          onModelsReady={() => setModelsReady(true)}
         />
       </div>
 
       {/* =====================================================================
-          EVERY-REFRESH KINETIC INTRO -> MORPH -> SOLO OBSIDIAN LOGO
+          SESSION-SCOPED KINETIC INTRO -> MORPH -> SOLO OBSIDIAN LOGO (click/Esc skips)
          ===================================================================== */}
       {introPhase !== 'revealed' && (
         <div
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden transition-all duration-700 ${
+          onClick={() => {
+            try {
+              window.sessionStorage.setItem('zentrio_home_intro_seen', '1');
+            } catch {}
+            document.documentElement.classList.remove('zentrio-intro-locked');
+            setIntroPhase('revealed');
+          }}
+          className={`fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden transition-all duration-700 ${
             introPhase === 'logo_solo' ? 'pointer-events-none bg-transparent' : 'bg-[#f8fafc]'
           }`}
         >
@@ -216,19 +246,27 @@ export const HomeExperience: React.FC = () => {
             pointerEvents: chromeVisible ? 'auto' : 'none',
           }}
         >
-          {/* 1. Responsive 3D Logo Layout Slot (Aspect-ratio locked 733:533) */}
+          {/* 1. Responsive 3D Logo Layout Slot (with 2D fallback until GLB models are ready) */}
           <div
             ref={heroLogoSlotRef}
-            className="hero-logo-slot aspect-[733/533] shrink-0"
+            className="hero-logo-slot relative flex aspect-[733/533] shrink-0 items-center justify-center"
             aria-hidden="true"
-          />
+          >
+            <img
+              src="/zentrio-mark.png"
+              alt=""
+              className={`h-[72%] w-auto object-contain transition-opacity duration-300 ${modelsReady ? 'opacity-0' : 'opacity-90'}`}
+            />
+          </div>
 
-          {/* 2. Responsive 3D ZENTRIO Name Layout Slot (Blender Obsidian + Ember GLB) */}
+          {/* 2. Responsive 3D ZENTRIO Name Layout Slot (with 2D wordmark fallback until GLB ready) */}
           <div
             ref={heroNameSlotRef}
-            className="hero-wordmark-slot aspect-[619/111] max-w-full shrink-0"
+            className="hero-wordmark-slot relative flex aspect-[619/111] max-w-full shrink-0 items-center justify-center"
           >
-            <h1 className="sr-only">ZENTRIO</h1>
+            <h1 className={modelsReady ? 'sr-only' : 'font-heading text-4xl sm:text-6xl font-extrabold tracking-[0.14em] text-[#141922] transition-opacity duration-300'}>
+              ZENTRIO
+            </h1>
           </div>
 
           {/* 3–6. Subtitles & Action Buttons (fade cleanly on scroll) */}

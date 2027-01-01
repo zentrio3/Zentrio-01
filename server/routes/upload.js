@@ -138,6 +138,12 @@ const storeUploadedFile = async (file, reqUser) => {
   }
 
   if (!isCloudinaryStored && !isFirebaseStored) {
+    const isServerlessProd = Boolean((process.env.VERCEL || process.env.NETLIFY) && process.env.NODE_ENV === 'production');
+    if (isServerlessProd) {
+      const err = new Error('Persistent object storage (Cloudinary or Firebase Storage) is required in serverless production.');
+      err.status = 503;
+      throw err;
+    }
     fs.writeFileSync(localFilePath, fileBuffer);
   }
 

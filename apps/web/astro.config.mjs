@@ -23,7 +23,6 @@ export default defineConfig({
       alias: {
         '@': path.resolve(__dirname, 'src'),
         '@zentrio/shared': path.resolve(rootDir, 'packages/shared/src/index.ts'),
-        '@zentrio/ui': path.resolve(rootDir, 'packages/ui/src/index.ts'),
       },
     },
     server: {
@@ -35,26 +34,6 @@ export default defineConfig({
           secure: false,
         },
         '/uploads': {
-          target: 'http://localhost:3000',
-          changeOrigin: true,
-          secure: false,
-        },
-        '/admin/payments': {
-          target: 'http://localhost:3000',
-          changeOrigin: true,
-          secure: false,
-        },
-        '/admin/revenue': {
-          target: 'http://localhost:3000',
-          changeOrigin: true,
-          secure: false,
-        },
-        '/admin/refunds': {
-          target: 'http://localhost:3000',
-          changeOrigin: true,
-          secure: false,
-        },
-        '/admin/subscriptions': {
           target: 'http://localhost:3000',
           changeOrigin: true,
           secure: false,

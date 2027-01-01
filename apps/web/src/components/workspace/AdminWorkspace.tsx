@@ -120,9 +120,9 @@ export const AdminWorkspace: React.FC<{
       apiFetch('/api/quotations'),
       apiFetch('/api/users'),
       apiFetch('/api/leaves'),
-      apiFetch('/admin/payments'),
+      apiFetch('/api/admin/payments'),
       apiFetch('/api/payments'),
-      apiFetch('/admin/revenue'),
+      apiFetch('/api/admin/revenue'),
       apiFetch('/api/contact'),
       apiFetch('/api/users/audit-logs'),
     ]);

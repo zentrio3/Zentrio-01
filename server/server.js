@@ -6,7 +6,7 @@ const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { xssSanitizer, csrfInit, corsMiddleware, authenticate } = require('./middleware/security');
-const { initializeFirestoreSync } = require('./database/db');
+const { initializeFirestoreSync, db } = require('./database/db');
 
 // Interop Helper to extract Express Router whether bundled as CJS or ESM
 const getRouter = (mod) => {
@@ -33,16 +33,11 @@ const PORT = parseInt(process.env.PORT, 10) || 3000;
 // Trust first reverse proxy hop (Vercel/Netlify/NGINX) for accurate req.ip and req.secure
 app.set('trust proxy', 1);
 
-// Initialize Firestore Sync (only when not running on Vercel serverless to avoid cold-start timeouts)
+// Seed Firestore on startup if empty (non-serverless only; serverless queries Firestore directly)
 if (!process.env.VERCEL) {
   initializeFirestoreSync().catch(err => {
-    console.error('❌ Failed to run initial Firestore sync:', err.message);
+    console.error('❌ Failed to run initial Firestore check:', err.message);
   });
-} else {
-  // Non-blocking async background sync on Vercel serverless
-  setTimeout(() => {
-    initializeFirestoreSync().catch(() => {});
-  }, 10);
 }
 
 // Production HTTPS enforcement (handles multi-hop proxy headers & prevents Host header injection)
@@ -311,7 +306,6 @@ const noStoreApi = (req, res, next) => {
   next();
 };
 app.use('/api', noStoreApi);
-app.use(['/admin/payments', '/admin/revenue', '/admin/refunds', '/admin/subscriptions'], noStoreApi);
 
 // Authenticated Server-Sent Events stream for instant cross-tab/cross-device updates
 const realtime = require('./services/realtime');
@@ -369,7 +363,7 @@ app.get(['/health', '/api/health'], (req, res) => {
 app.use('/api/ai', aiRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/subscribe', subscribeRoutes);
-app.use('/', adminApiRoutes);
+app.use('/api/admin', adminApiRoutes);
 
 // Unified Astro Page & SPA Routing
 const sendWebPage = (res, relPath) => {
@@ -409,9 +403,13 @@ app.use('/api/*', (req, res) => {
   });
 });
 
-// Wildcard Redirect fallback for page navigation
+// Explicit 404 fallback for unknown routes
 app.get('*', (req, res) => {
-  res.redirect('/');
+  const notFoundPage = path.join(webDistDir, '404.html');
+  if (fs.existsSync(notFoundPage)) {
+    return res.status(404).sendFile(notFoundPage);
+  }
+  return res.status(404).send('Not Found');
 });
 
 const redactSensitiveBody = (body) => {
@@ -443,7 +441,10 @@ if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
   const cluster = require('cluster');
   const os = require('os');
 
-  if (process.env.CLUSTER_MODE === 'true' && cluster.isPrimary) {
+  if (process.env.CLUSTER_MODE === 'true' && !db) {
+    console.warn('⚠️ [Cluster Mode] Disabled because Firestore is not configured; local JSON fallback requires a single process.');
+  }
+  if (process.env.CLUSTER_MODE === 'true' && db && cluster.isPrimary) {
     const numCPUs = os.cpus().length;
     console.log(`🚀 [Cluster Mode] Master process PID ${process.pid} is running. Forking ${numCPUs} worker cores...`);
     for (let i = 0; i < numCPUs; i++) {

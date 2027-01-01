@@ -8,8 +8,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@zentrio/shared": ["../../packages/shared/src/index.ts"],
-      "@zentrio/ui": ["../../packages/ui/src/index.ts"]
+      "@zentrio/shared": ["../../packages/shared/src/index.ts"]
     }
   }
 }

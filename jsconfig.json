@@ -11,8 +11,7 @@
     "server.js"
   ],
   "exclude": [
-    "admin0",
-    "portal-login",
-    "node_modules"
+    "node_modules",
+    "apps/web/dist"
   ]
 }

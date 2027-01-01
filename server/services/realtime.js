@@ -4,6 +4,7 @@
  * immediately re-fetches its own RBAC-scoped API endpoint.
  */
 const clients = new Set();
+const isServerless = Boolean(process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
 function sendEvent(res, eventName, data) {
   try {
@@ -14,6 +15,11 @@ function sendEvent(res, eventName, data) {
 }
 
 function subscribe(req, res) {
+  // Serverless functions cannot hold persistent SSE connections across invocations;
+  // return 204 so the client cleanly uses visibility-aware polling without hanging.
+  if (isServerless) {
+    return res.status(204).end();
+  }
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-store, no-transform');
   res.setHeader('Connection', 'keep-alive');

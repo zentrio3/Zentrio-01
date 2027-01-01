@@ -1,0 +1,6 @@
+import{c as i}from"./createLucideIcon.BrSnGsJb.js";/**
+ * @license lucide-react v1.33.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const d=[["path",{d:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",key:"1yyitq"}],["path",{d:"M16 3.128a4 4 0 0 1 0 7.744",key:"16gr8j"}],["path",{d:"M22 21v-2a4 4 0 0 0-3-3.87",key:"kshegd"}],["circle",{cx:"9",cy:"7",r:"4",key:"nufk8"}]],h=i("users",d);function s(e){if(typeof document>"u")return"";const n=`${e}=`,c=document.cookie?document.cookie.split("; "):[];for(const t of c)if(t.startsWith(n))return decodeURIComponent(t.slice(n.length));return""}async function f(){let e=s("csrfToken");if(e)return e;try{await fetch("/api/auth/csrf-token",{credentials:"include"}),e=s("csrfToken")}catch{}return e}async function k(e,n={}){const c=(n.method||"GET").toUpperCase(),t=new Headers(n.headers||{});if(!["GET","HEAD","OPTIONS"].includes(c)){const a=await f();a&&!t.has("X-CSRF-Token")&&t.set("X-CSRF-Token",a),!(n.body instanceof FormData)&&!t.has("Content-Type")&&t.set("Content-Type","application/json")}const o=await fetch(e,{...n,method:c,credentials:"include",headers:t}),r=await o.json().catch(()=>({}));return{ok:o.ok,status:o.status,data:r}}export{h as U,k as a};

@@ -32,7 +32,11 @@ const homeJsonLd = {
   (function () {
     const reduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced) {
+    let seen = false;
+    try {
+      seen = window.sessionStorage.getItem('zentrio_home_intro_seen') === '1';
+    } catch {}
+    if (!reduced && !seen) {
       document.documentElement.classList.add('zentrio-intro-locked');
       // Safety unlock fallback in case client bundle takes longer than expected
       setTimeout(function () {
