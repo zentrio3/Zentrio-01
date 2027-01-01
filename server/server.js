@@ -29,12 +29,15 @@ const getRouter = (mod) => {
 
 const app = express();
 const PORT = parseInt(process.env.PORT, 10) || 3000;
+const isServerless = Boolean(
+  process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
 
 // Trust first reverse proxy hop (Vercel/Netlify/NGINX) for accurate req.ip and req.secure
 app.set('trust proxy', 1);
 
 // Seed Firestore on startup if empty (non-serverless only; serverless queries Firestore directly)
-if (!process.env.VERCEL) {
+if (!isServerless) {
   initializeFirestoreSync().catch(err => {
     console.error('❌ Failed to run initial Firestore check:', err.message);
   });
@@ -182,7 +185,7 @@ const cacheControlOptions = {
   lastModified: true
 };
 const webDistDir = path.join(__dirname, '..', 'apps', 'web', 'dist');
-const uploadsDir = process.env.VERCEL
+const uploadsDir = isServerless
   ? path.join('/tmp', 'uploads')
   : path.join(__dirname, 'uploads');
 
@@ -437,7 +440,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
+if (!isServerless && process.env.NODE_ENV !== 'test') {
   const cluster = require('cluster');
   const os = require('os');
 

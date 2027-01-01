@@ -19,6 +19,21 @@ export default defineConfig({
     plugins: [tailwindcss()],
     envDir: rootDir,
     envPrefix: ['PUBLIC_', 'VITE_'],
+    build: {
+      chunkSizeWarningLimit: 750,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/three/examples/')) return 'three-addons';
+            if (id.includes('node_modules/three/')) return 'three-core';
+            if (id.includes('node_modules/firebase/')) return 'firebase';
+            if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
+              return 'react-vendor';
+            }
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),

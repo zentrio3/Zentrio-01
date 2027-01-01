@@ -1,0 +1,1 @@
+import{W as e}from"./WorkspaceApp.DREeGVXk.js";import"./react-vendor.DDwC_z6H.js";import"./api.BLjXyOiH.js";import"./createLucideIcon.DJdozJtv.js";import"./x.DDXJ0yfd.js";import"./shield-check.U53ewo8f.js";export{e as WorkspaceApp};

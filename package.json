@@ -36,7 +36,7 @@
     "vite": "^6.4.6"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": "22.x"
   },
   "overrides": {
     "jose": "^5.9.6"

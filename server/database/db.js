@@ -53,7 +53,10 @@ const auth = isInitialized ? getAuth() : null;
 const bucket = isInitialized ? getStorage().bucket() : null;
 
 const BACKUP_DIR = path.resolve(__dirname, '../../database/backups');
-const MOCK_DIR = process.env.VERCEL ? '/tmp' : BACKUP_DIR;
+const isServerless = Boolean(
+  process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const MOCK_DIR = isServerless ? '/tmp' : BACKUP_DIR;
 
 let fsWritable = true;
 try {

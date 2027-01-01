@@ -21,11 +21,14 @@ const getJwtSecret = () => {
 
 const JWT_SECRET = getJwtSecret();
 
-const MOCK_DIR = process.env.VERCEL ? '/tmp' : path.resolve(__dirname, '../../database/backups');
+const isServerless = Boolean(
+  process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const MOCK_DIR = isServerless ? '/tmp' : path.resolve(__dirname, '../../database/backups');
 const MOCK_AUDIT_PATH = path.join(MOCK_DIR, 'audit_logs.json');
 
-// On Vercel, copy committed audit logs to /tmp on startup if they don't exist yet
-if (process.env.VERCEL) {
+// In serverless environments, copy committed audit logs to /tmp on startup if they don't exist yet
+if (isServerless) {
   const sourceAudit = path.join(__dirname, '../../database/backups/audit_logs.json');
   if (fs.existsSync(sourceAudit) && !fs.existsSync(MOCK_AUDIT_PATH)) {
     try { fs.copyFileSync(sourceAudit, MOCK_AUDIT_PATH); } catch (e) {}

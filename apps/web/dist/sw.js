@@ -1,5 +1,5 @@
 /* Zentrio PWA Service Worker (cache-safe: never caches API, auth, or private media) */
-const CACHE_NAME = 'zentrio-pwa-20270101101345-dfc232';
+const CACHE_NAME = 'zentrio-pwa-20270101105219-8e4a10';
 const PRECACHE_URLS = [
   '/',
   '/site.webmanifest?v=5',
