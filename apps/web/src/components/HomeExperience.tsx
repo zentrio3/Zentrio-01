@@ -26,27 +26,106 @@ const SERVICES_EDITORIAL = [
     idx: '01',
     title: 'Custom Web & Cloud Platforms',
     detail: 'High-scale Astro, React, and Node.js systems with hardened auth, role workspaces, and clean API architecture.',
+    timeline: '2–5 Weeks',
+    stack: 'Astro · React · Node.js · Firestore',
+    deliverable: 'Production web app, RBAC portal & source repo',
     href: '/pricing',
   },
   {
     idx: '02',
     title: 'Applied AI & Grounded RAG',
     detail: 'Enterprise knowledge assistants and multi-provider LLM pipelines with vector search and source citations.',
+    timeline: '2–4 Weeks',
+    stack: 'LLMs · Embeddings · Vector DB · Streaming API',
+    deliverable: 'Cited RAG assistant, eval suite & prompt guardrails',
     href: '/pricing',
   },
   {
     idx: '03',
     title: 'Machine Learning & Vision',
     detail: 'Real-time PyTorch and YOLO computer vision models engineered for low-latency production inference.',
+    timeline: '3–6 Weeks',
+    stack: 'PyTorch · YOLO · FastAPI · Docker',
+    deliverable: 'Trained weights, inference API & benchmark report',
     href: '/projects',
   },
   {
     idx: '04',
     title: 'Mobile & Product Engineering',
     detail: 'Cross-platform Flutter and React Native builds paired with accessible, token-driven UI design systems.',
+    timeline: '3–6 Weeks',
+    stack: 'Flutter · React Native · TypeScript',
+    deliverable: 'iOS/Android builds, design tokens & backend sync',
     href: '/projects',
   },
 ];
+
+const STACK_PILLS = ['Astro', 'React 19', 'Node.js', 'TypeScript', 'Firestore', 'Applied AI', 'PyTorch'];
+
+const COMPANY_PILLARS = [
+  {
+    id: 'systems',
+    label: 'Systems',
+    headline: 'Engineered software built for long-term endurance.',
+    summary:
+      'Founded in 2024, Zentrio builds production web platforms, role-based portals, and cloud APIs designed to stay maintainable years after launch.',
+    highlight: 'Zero vendor lock-in with clean modular TypeScript & Node.js repositories.',
+  },
+  {
+    id: 'ai',
+    label: 'AI & Data',
+    headline: 'Grounded AI pipelines with measurable accuracy.',
+    summary:
+      'We pair vector retrieval, structured prompt guardrails, and PyTorch vision models with real-time streaming interfaces and auditability.',
+    highlight: 'Source-cited RAG assistants and low-latency inference APIs.',
+  },
+  {
+    id: 'ownership',
+    label: 'Ownership',
+    headline: 'Transparent scope, milestones, and 100% code handover.',
+    summary:
+      'Every engagement includes fixed approx. estimates, milestone previews in your client workspace, and complete IP & repository transfer.',
+    highlight: 'Direct engineer access—no middle-layer agency handoffs.',
+  },
+];
+
+const DELIVERY_STEPS = [
+  {
+    step: '01',
+    label: 'Discover',
+    desc: 'Scope, constraints & fixed estimate',
+    detail: 'We map your core workflows, technical constraints, and milestone budget into a clear specification within 48 hours.',
+    checkpoint: 'Fixed Scope & Milestone Plan',
+  },
+  {
+    step: '02',
+    label: 'Architect',
+    desc: 'Data model, APIs & UI system',
+    detail: 'Database schemas, RBAC security boundaries, and interactive component architecture are locked before heavy build begins.',
+    checkpoint: 'System Blueprint & Prototype',
+  },
+  {
+    step: '03',
+    label: 'Ship',
+    desc: 'Iterative builds with live previews',
+    detail: 'Weekly staging deployments inside your Zentrio client workspace so you test real features continuously.',
+    checkpoint: 'Staging Builds & QA Sign-off',
+  },
+  {
+    step: '04',
+    label: 'Scale',
+    desc: 'Full source handover & endurance',
+    detail: 'Production launch, CI/CD documentation, and 100% source code ownership with optional ongoing SLA support.',
+    checkpoint: 'Production Launch & IP Transfer',
+  },
+];
+
+const SECTION_LABELS: Record<number, { code: string; title: string }> = {
+  0: { code: '00', title: 'Overview' },
+  1: { code: '01', title: 'Company' },
+  2: { code: '02', title: 'Services' },
+  3: { code: '03', title: 'Direction' },
+};
 
 export const HomeExperience: React.FC = () => {
   const [introPhase, setIntroPhase] = useState<IntroPhase>('kinetic');
@@ -54,14 +133,21 @@ export const HomeExperience: React.FC = () => {
   const [heroScrollFade, setHeroScrollFade] = useState(1);
   const [isDesktop, setIsDesktop] = useState(true);
   const [modelsReady, setModelsReady] = useState(false);
+  const [activeSection, setActiveSection] = useState(0);
+  const [selectedServiceIdx, setSelectedServiceIdx] = useState(0);
+  const [selectedPillarIdx, setSelectedPillarIdx] = useState(0);
+  const [selectedStepIdx, setSelectedStepIdx] = useState(0);
 
   const cursorRef = useRef({ x: -9, y: -9 });
   const scrollDockRef = useRef(0);
+  const activeSectionRef = useRef(0);
 
   const heroLogoSlotRef = useRef<HTMLDivElement>(null);
   const cornerLogoSlotRef = useRef<HTMLDivElement>(null);
   const heroNameSlotRef = useRef<HTMLDivElement>(null);
-  const cornerNameSlotRef = useRef<HTMLDivElement>(null);
+  const companyRef = useRef<HTMLDivElement>(null);
+  const servicesRef = useRef<HTMLDivElement>(null);
+  const directionRef = useRef<HTMLDivElement>(null);
 
   // Play kinetic intro once per session (skipped on return visits & reduced-motion, skippable via click/Escape)
   useEffect(() => {
@@ -158,6 +244,33 @@ export const HomeExperience: React.FC = () => {
     };
   }, []);
 
+  // Section-driven 3D emblem state observer
+  useEffect(() => {
+    const targets: Array<{ el: HTMLDivElement | null; idx: number }> = [
+      { el: companyRef.current, idx: 1 },
+      { el: servicesRef.current, idx: 2 },
+      { el: directionRef.current, idx: 3 },
+    ];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const found = targets.find((t) => t.el === entry.target);
+            if (found) {
+              activeSectionRef.current = found.idx;
+              setActiveSection(found.idx);
+            }
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -45% 0px', threshold: 0.05 }
+    );
+    targets.forEach((t) => {
+      if (t.el) observer.observe(t.el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
   const logoVisible = introPhase !== 'kinetic';
   const chromeVisible = introPhase === 'revealed';
   const currentFrame = KINETIC_FRAMES[frameIndex];
@@ -181,7 +294,7 @@ export const HomeExperience: React.FC = () => {
           heroSlotRef={heroLogoSlotRef}
           cornerSlotRef={cornerLogoSlotRef}
           heroNameSlotRef={heroNameSlotRef}
-          cornerNameSlotRef={cornerNameSlotRef}
+          activeSectionRef={activeSectionRef}
           onModelsReady={() => setModelsReady(true)}
         />
       </div>
@@ -315,121 +428,269 @@ export const HomeExperience: React.FC = () => {
         className="relative z-10 border-t border-slate-200 bg-transparent py-20 lg:py-28 px-4 sm:px-8"
       >
         <div className="mx-auto grid max-w-[1260px] gap-12 lg:grid-cols-12">
-          {/* Left Sticky Column (Desktop): Corner-Docked 3D Logo + 3D Name Lockup */}
+          {/* Left Sticky Column (Desktop): Corner-Docked 3D Emblem + Architectural Status Badge */}
           <div className="hidden lg:block lg:col-span-5">
             <div className="sticky top-28 flex flex-col items-center">
               <div
                 ref={cornerLogoSlotRef}
-                className="w-[180px] aspect-[733/533]"
+                className="w-[190px] aspect-[733/533]"
                 aria-hidden="true"
               />
-              <div
-                ref={cornerNameSlotRef}
-                className="mt-3 w-[196px] aspect-[619/111]"
-                aria-hidden="true"
-              />
+              <div className="mt-4 flex flex-col items-center text-center">
+                <div className="font-heading text-sm font-extrabold uppercase tracking-[0.26em] text-[#141922]">
+                  Zentrio
+                </div>
+                <div className="mt-1.5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600 shadow-2xs">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#ff7a1a]" />
+                  <span>{(SECTION_LABELS[activeSection] || SECTION_LABELS[1]).code} / {(SECTION_LABELS[activeSection] || SECTION_LABELS[1]).title}</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Right Column (Opposite Side): Clean, Concise Company, Services & Vision */}
-          <div className="lg:col-span-7 space-y-20 sm:space-y-24">
-            {/* Company Overview */}
-            <div>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#ff7a1a]">
-                01 / Company
-              </span>
-              <h2 className="mt-3 font-heading text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-slate-950">
-                Engineered software built for long-term endurance.
+          {/* Right Column: 3 Distinct, Interactive Architectural Sections */}
+          <div className="lg:col-span-7 space-y-24 sm:space-y-28">
+            {/* 01 / COMPANY — Interactive Pillar Switcher + Bento Grid */}
+            <div ref={companyRef}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#ff7a1a]">
+                  01 / Company
+                </span>
+                <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1">
+                  {COMPANY_PILLARS.map((pillar, idx) => (
+                    <button
+                      key={pillar.id}
+                      type="button"
+                      onClick={() => setSelectedPillarIdx(idx)}
+                      className={`cursor-pointer rounded-md px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition ${
+                        selectedPillarIdx === idx
+                          ? 'bg-[#141922] text-white'
+                          : 'text-slate-600 hover:text-slate-950'
+                      }`}
+                    >
+                      {pillar.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <h2 className="mt-4 font-heading text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-slate-950">
+                {COMPANY_PILLARS[selectedPillarIdx].headline}
               </h2>
-              <p className="mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">
-                Founded in 2024, Zentrio delivers production web platforms, mobile apps, grounded RAG AI, and computer vision pipelines with approx. starting estimates tailored to your requirements and full source ownership.
+              <p className="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">
+                {COMPANY_PILLARS[selectedPillarIdx].summary}
               </p>
-              <div className="mt-8 grid grid-cols-3 gap-4 sm:gap-6 border-t border-slate-200 pt-6">
-                <div>
-                  <div className="font-heading text-xl sm:text-3xl font-extrabold text-slate-950">15+</div>
-                  <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">Systems Shipped</div>
+
+              {/* Bento Grid: Highlight + Metrics + Stack */}
+              <div className="mt-7 grid gap-3 sm:grid-cols-12">
+                <div className="sm:col-span-7 rounded-2xl border border-slate-200 bg-white p-5">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ff7a1a]">
+                    Architectural Principle
+                  </div>
+                  <p className="mt-2 text-sm font-medium leading-relaxed text-slate-800">
+                    {COMPANY_PILLARS[selectedPillarIdx].highlight}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {STACK_PILLS.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-700"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <div>
-                  <div className="font-heading text-xl sm:text-3xl font-extrabold text-slate-950">7–14d</div>
-                  <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">MVP Kickoff</div>
-                </div>
-                <div>
-                  <div className="font-heading text-xl sm:text-3xl font-extrabold text-[#ff7a1a]">100%</div>
-                  <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">Code Ownership</div>
+
+                <div className="sm:col-span-5 grid grid-cols-2 sm:grid-cols-1 gap-3">
+                  <div className="rounded-2xl bg-[#141922] p-4 text-white">
+                    <div className="font-heading text-2xl font-extrabold text-[#ff7a1a]">100%</div>
+                    <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-300">
+                      Source Code Ownership
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                      <div className="font-heading text-xl font-extrabold text-slate-950">15+</div>
+                      <div className="mt-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-slate-500">Shipped</div>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                      <div className="font-heading text-xl font-extrabold text-slate-950">7–14d</div>
+                      <div className="mt-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-slate-500">Kickoff</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Services Provided — Clean Software Studio List Layout */}
-            <div>
+            {/* 02 / SERVICES — Interactive Dark Studio Showcase */}
+            <div ref={servicesRef}>
               <div className="flex items-end justify-between gap-4">
                 <div>
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#ff7a1a]">
                     02 / Services
                   </span>
                   <h2 className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-slate-950">
-                    Capabilities
+                    Capabilities Studio
                   </h2>
                 </div>
                 <a
                   href="/pricing"
                   className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-700 hover:text-[#ff7a1a]"
                 >
-                  Pricing &rarr;
+                  Full Pricing &rarr;
                 </a>
               </div>
 
-              <div className="mt-8 border-t border-slate-200">
-                {SERVICES_EDITORIAL.map((svc) => (
-                  <a
-                    key={svc.idx}
-                    href={svc.href}
-                    className="group grid grid-cols-[36px_1fr] sm:grid-cols-[56px_1.1fr_1.5fr_auto] items-center gap-3 sm:gap-4 border-b border-slate-200 py-5 sm:py-6 transition-all duration-200 hover:bg-slate-50 sm:hover:px-3"
-                  >
-                    <span className="font-mono text-xs font-semibold text-slate-400 group-hover:text-[#ff7a1a]">
-                      {svc.idx}
+              {/* Capability Selector Tabs */}
+              <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {SERVICES_EDITORIAL.map((svc, idx) => {
+                  const selected = selectedServiceIdx === idx;
+                  return (
+                    <button
+                      key={svc.idx}
+                      type="button"
+                      onClick={() => setSelectedServiceIdx(idx)}
+                      className={`cursor-pointer rounded-xl border px-3.5 py-3 text-left transition-all ${
+                        selected
+                          ? 'border-[#141922] bg-[#141922] text-white shadow-sm'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                      }`}
+                    >
+                      <div className={`font-mono text-[10px] font-bold ${selected ? 'text-[#ff7a1a]' : 'text-slate-400'}`}>
+                        {svc.idx}
+                      </div>
+                      <div className="mt-1 font-heading text-xs font-bold leading-snug">
+                        {svc.title}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active Dark Obsidian Showcase Panel */}
+              <div className="mt-4 rounded-2xl bg-[#141922] p-6 sm:p-7 text-white shadow-lg">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                  <div>
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff7a1a]">
+                      Capability {SERVICES_EDITORIAL[selectedServiceIdx].idx}
                     </span>
-                    <h3 className="font-heading text-base sm:text-lg font-bold text-slate-950">
-                      {svc.title}
+                    <h3 className="mt-1 font-heading text-xl sm:text-2xl font-extrabold text-white">
+                      {SERVICES_EDITORIAL[selectedServiceIdx].title}
                     </h3>
-                    <p className="col-span-2 sm:col-span-1 text-sm leading-relaxed text-slate-600">
-                      {svc.detail}
-                    </p>
-                    <span className="hidden sm:inline-flex font-mono text-base text-slate-400 transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5 group-hover:text-[#ff7a1a]">
-                      ↗
-                    </span>
+                  </div>
+                  <span className="rounded-full border border-[#ff7a1a]/40 bg-[#ff7a1a]/15 px-3 py-1 font-mono text-[11px] font-semibold text-[#ff9a4d]">
+                    Est. {SERVICES_EDITORIAL[selectedServiceIdx].timeline}
+                  </span>
+                </div>
+
+                <p className="mt-4 text-sm leading-relaxed text-slate-300">
+                  {SERVICES_EDITORIAL[selectedServiceIdx].detail}
+                </p>
+
+                <div className="mt-6 grid gap-4 sm:grid-cols-2 rounded-xl border border-white/10 bg-white/5 p-4 text-xs">
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Core Stack</div>
+                    <div className="mt-1 font-medium text-white">{SERVICES_EDITORIAL[selectedServiceIdx].stack}</div>
+                  </div>
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Key Deliverable</div>
+                    <div className="mt-1 font-medium text-white">{SERVICES_EDITORIAL[selectedServiceIdx].deliverable}</div>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <a
+                    href={SERVICES_EDITORIAL[selectedServiceIdx].href}
+                    className="logo-blade-pill inline-flex items-center gap-2 bg-[#ff7a1a] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#0b0f17] transition hover:bg-[#ff9240]"
+                  >
+                    Explore &amp; Estimate &rarr;
                   </a>
-                ))}
+                  <a
+                    href="/portal/client-register"
+                    className="inline-flex items-center rounded-lg border border-white/15 px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-slate-200 transition hover:border-white/40 hover:text-white"
+                  >
+                    Request Scope
+                  </a>
+                </div>
               </div>
             </div>
 
-            {/* Motive, Vision & Mission */}
-            <div>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#ff7a1a]">
-                03 / Direction
-              </span>
-              <div className="mt-6 grid gap-6 sm:grid-cols-3 border-t border-slate-200 pt-7">
+            {/* 03 / DIRECTION — Interactive 4-Phase Delivery Stepper + Ethos */}
+            <div ref={directionRef}>
+              <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <div className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-slate-950">
-                    Motive
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#ff7a1a]">
+                    03 / Direction
+                  </span>
+                  <h2 className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-slate-950">
+                    How We Deliver
+                  </h2>
+                </div>
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500">
+                  Step {DELIVERY_STEPS[selectedStepIdx].step} of 04
+                </span>
+              </div>
+
+              {/* Interactive Stepper */}
+              <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                <div className="grid grid-cols-4 gap-2">
+                  {DELIVERY_STEPS.map((item, idx) => {
+                    const active = selectedStepIdx === idx;
+                    return (
+                      <button
+                        key={item.step}
+                        type="button"
+                        onClick={() => setSelectedStepIdx(idx)}
+                        className={`cursor-pointer rounded-xl border p-3 text-left transition ${
+                          active
+                            ? 'border-[#ff7a1a] bg-[#ff7a1a]/8'
+                            : 'border-slate-200 bg-slate-50/70 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className={`font-mono text-[10px] font-bold ${active ? 'text-[#ff7a1a]' : 'text-slate-400'}`}>
+                          {item.step}
+                        </div>
+                        <div className="mt-0.5 font-heading text-xs sm:text-sm font-bold text-slate-950">
+                          {item.label}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-5 border-t border-slate-100 pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-heading text-lg font-bold text-slate-950">
+                      {DELIVERY_STEPS[selectedStepIdx].step}. {DELIVERY_STEPS[selectedStepIdx].label} — {DELIVERY_STEPS[selectedStepIdx].desc}
+                    </div>
+                    <span className="rounded-md bg-[#141922] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+                      {DELIVERY_STEPS[selectedStepIdx].checkpoint}
+                    </span>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {DELIVERY_STEPS[selectedStepIdx].detail}
+                  </p>
+                </div>
+              </div>
+
+              {/* Motive / Vision / Mission Compact Strip */}
+              <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#ff7a1a]">Motive</div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                     Replace fragmented builds with clear architecture and direct engineering ownership.
                   </p>
                 </div>
-                <div>
-                  <div className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-slate-950">
-                    Vision
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#ff7a1a]">Vision</div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                     Dependable software and applied AI built to scale cleanly long after launch.
                   </p>
                 </div>
-                <div>
-                  <div className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-slate-950">
-                    Mission
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#ff7a1a]">Mission</div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                     Ship with agile speed, progressive craft, and production-grade endurance.
                   </p>
                 </div>

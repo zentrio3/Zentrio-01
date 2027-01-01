@@ -20,6 +20,8 @@ interface Logo3DCanvasProps {
   heroNameSlotRef?: React.RefObject<HTMLDivElement | null>;
   /** Responsive 3D ZENTRIO Name slot inside docked desktop corner */
   cornerNameSlotRef?: React.RefObject<HTMLDivElement | null>;
+  /** Active scroll section (0=Hero, 1=Company, 2=Services, 3=Direction) */
+  activeSectionRef?: React.MutableRefObject<number>;
   /** Called once both 3D GLB models have finished loading */
   onModelsReady?: () => void;
 }
@@ -39,6 +41,7 @@ export const Logo3DCanvas: React.FC<Logo3DCanvasProps> = ({
   cornerSlotRef,
   heroNameSlotRef,
   cornerNameSlotRef,
+  activeSectionRef,
   onModelsReady,
 }) => {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -95,6 +98,30 @@ export const Logo3DCanvas: React.FC<Logo3DCanvasProps> = ({
 
     const logoPivot = new THREE.Group();
     scene.add(logoPivot);
+
+    // Procedural Orbital Precision Ring attachment (visible in Hero, expands & fades on scroll dock)
+    const ringGroup = new THREE.Group();
+    const outerRingGeo = new THREE.RingGeometry(0.60, 0.612, 72);
+    const outerRingMat = new THREE.MeshBasicMaterial({
+      color: '#141922',
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.DoubleSide,
+    });
+    const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
+    ringGroup.add(outerRing);
+
+    const innerArcGeo = new THREE.RingGeometry(0.54, 0.549, 64, 1, 0, Math.PI * 0.65);
+    const innerArcMat = new THREE.MeshBasicMaterial({
+      color: '#ff7a1a',
+      transparent: true,
+      opacity: 0.72,
+      side: THREE.DoubleSide,
+    });
+    const innerArc = new THREE.Mesh(innerArcGeo, innerArcMat);
+    ringGroup.add(innerArc);
+    ringGroup.position.z = -0.18;
+    scene.add(ringGroup);
 
     const namePivot = new THREE.Group();
     scene.add(namePivot);
@@ -216,6 +243,7 @@ export const Logo3DCanvas: React.FC<Logo3DCanvasProps> = ({
     let morphScale = 0.01;
     let nameMorphScale = 0.01;
     let explodeAlpha = 0;
+    let sectionYaw = 0;
     let prevTime = performance.now() * 0.001;
     let rafId = 0;
     const _vTarget = new THREE.Vector3();
@@ -334,40 +362,42 @@ export const Logo3DCanvas: React.FC<Logo3DCanvasProps> = ({
       logoPivot.position.set(posX, posY, 0);
       logoPivot.scale.setScalar(Math.max(0.01, scaleVal));
 
-      const baseYaw = THREE.MathUtils.lerp(0.0, 0.18, effectiveDock) + Math.sin(t * 0.6) * 0.08;
+      const activeSec = activeSectionRef ? activeSectionRef.current : 0;
+      const targetSecYaw = activeSec === 1 ? 0.24 : activeSec === 2 ? -0.26 : activeSec === 3 ? 0.14 : 0.0;
+      sectionYaw += (targetSecYaw - sectionYaw) * dockLerp;
+
+      const baseYaw = THREE.MathUtils.lerp(0.0, sectionYaw, effectiveDock) + Math.sin(t * 0.6) * 0.08;
       const basePitch = THREE.MathUtils.lerp(0.0, 0.05, effectiveDock);
       logoPivot.rotation.y = baseYaw + smoothCursor.x * 0.44;
       logoPivot.rotation.x = basePitch - smoothCursor.y * 0.28;
       logoPivot.rotation.z = -smoothCursor.x * 0.06;
 
-      // Sync 3D ZENTRIO Name model cleanly to heroNameSlotRef & clamped cornerNameSlotRef
+      // Orbital ring expands and fades smoothly as emblem docks
+      const ringOpacityFactor = Math.max(0, 1 - effectiveDock * 1.45) * morphScale;
+      ringGroup.visible = ringOpacityFactor > 0.02;
+      if (ringGroup.visible) {
+        const ringScale = hPos.scale * (1 + effectiveDock * 0.45);
+        ringGroup.position.set(hPos.x, hPos.y, -0.18);
+        ringGroup.scale.setScalar(Math.max(0.01, ringScale));
+        ringGroup.rotation.z = t * 0.18 + smoothCursor.x * 0.15;
+        ringGroup.rotation.x = -smoothCursor.y * 0.12;
+        outerRingMat.opacity = 0.16 * ringOpacityFactor;
+        innerArcMat.opacity = 0.72 * ringOpacityFactor;
+      }
+
+      // Fade 3D ZENTRIO Name model out cleanly on dock (replaced by crisp 2D badge in sidebar)
       const heroNameMeasured = slotToWorld(heroNameSlotRef?.current, visibleW, visibleH);
-      const cornerNameMeasured = isDesktop
-        ? slotToWorld(
-            cornerNameSlotRef?.current,
-            visibleW,
-            visibleH,
-            cornerOffsetY,
-            cornerFitScale,
-            clampedLockupTop
-          )
-        : null;
+      const dockFade = Math.max(0, 1 - effectiveDock * 1.6);
 
-      if (heroNameMeasured || cornerNameMeasured) {
-        const hnPos = heroNameMeasured || cornerNameMeasured!;
-        const cnPos = cornerNameMeasured || hnPos;
-        const namePosX = THREE.MathUtils.lerp(hnPos.x, cnPos.x, effectiveDock);
-        const namePosY =
-          THREE.MathUtils.lerp(hnPos.y, cnPos.y, effectiveDock) +
-          Math.sin(t * 1.65 - 0.35) * 0.005;
-        const nameScaleVal =
-          THREE.MathUtils.lerp(hnPos.scale, cnPos.scale, effectiveDock) * nameMorphScale;
+      if (heroNameMeasured && dockFade > 0.02) {
+        const namePosX = heroNameMeasured.x;
+        const namePosY = heroNameMeasured.y + Math.sin(t * 1.65 - 0.35) * 0.005;
+        const nameScaleVal = heroNameMeasured.scale * nameMorphScale * dockFade;
 
-        namePivot.visible = nameMorphScale > 0.03;
+        namePivot.visible = nameMorphScale > 0.03 && nameScaleVal > 0.01;
         namePivot.position.set(namePosX, namePosY, 0);
         namePivot.scale.setScalar(Math.max(0.005, nameScaleVal));
-        namePivot.rotation.y =
-          THREE.MathUtils.lerp(0.0, 0.08, effectiveDock) + smoothCursor.x * 0.16;
+        namePivot.rotation.y = smoothCursor.x * 0.16;
         namePivot.rotation.x = -smoothCursor.y * 0.10;
         namePivot.rotation.z = -smoothCursor.x * 0.015;
       } else {
@@ -381,7 +411,9 @@ export const Logo3DCanvas: React.FC<Logo3DCanvasProps> = ({
         : 99;
       const explodeRadius = THREE.MathUtils.lerp(0.28, 0.16, effectiveDock);
       const shouldExplode = introRef.current && distToCenter < explodeRadius;
-      explodeAlpha += ((shouldExplode ? 1.0 : 0.0) - explodeAlpha) * dockLerp;
+      const sectionExplode = activeSec === 2 && effectiveDock > 0.5 ? 0.36 : 0.0;
+      const targetExplode = Math.max(sectionExplode, shouldExplode ? 1.0 : 0.0);
+      explodeAlpha += (targetExplode - explodeAlpha) * dockLerp;
 
       if (rootModel) {
         for (const [obj, rp] of restPos.entries()) {
