@@ -4,19 +4,27 @@
  * even when the browser tab or installed PWA is closed.
  */
 const crypto = require('crypto');
-const webpush = require('web-push');
 const { dbHelper } = require('../database/db');
 
 let configured = false;
 let vapidPublicKey = '';
+let webpushPromise = null;
 
-const ensureConfigured = () => {
-  if (configured) return Boolean(vapidPublicKey);
+const getWebPush = async () => {
+  if (!webpushPromise) {
+    webpushPromise = import('web-push').then((mod) => mod.default || mod);
+  }
+  return webpushPromise;
+};
+
+const ensureConfigured = async () => {
   const pub = String(process.env.VAPID_PUBLIC_KEY || '').trim();
   const priv = String(process.env.VAPID_PRIVATE_KEY || '').trim();
   const subject = String(process.env.VAPID_SUBJECT || `mailto:${process.env.EMAIL_USER || 'zentrio3.contact@gmail.com'}`).trim();
+  if (configured) return Boolean(vapidPublicKey);
   if (pub && priv) {
     try {
+      const webpush = await getWebPush();
       webpush.setVapidDetails(subject, pub, priv);
       vapidPublicKey = pub;
       configured = true;
@@ -30,19 +38,22 @@ const ensureConfigured = () => {
 };
 
 const getPublicKey = () => {
-  ensureConfigured();
-  return vapidPublicKey || '';
+  if (vapidPublicKey) return vapidPublicKey;
+  const pub = String(process.env.VAPID_PUBLIC_KEY || '').trim();
+  const priv = String(process.env.VAPID_PRIVATE_KEY || '').trim();
+  return pub && priv ? pub : '';
 };
 
 const subscriptionId = (endpoint) =>
   `sub_${crypto.createHash('sha256').update(String(endpoint || '')).digest('hex').slice(0, 24)}`;
 
 const sendToSubscription = async (subRecord, payloadObj) => {
-  if (!ensureConfigured() || !vapidPublicKey) return false;
+  if (!(await ensureConfigured()) || !vapidPublicKey) return false;
   const sub = subRecord?.subscription;
   if (!sub || !sub.endpoint || !sub.keys?.p256dh || !sub.keys?.auth) return false;
 
   try {
+    const webpush = await getWebPush();
     await webpush.sendNotification(sub, JSON.stringify(payloadObj), { TTL: 86400 });
     return true;
   } catch (err) {
@@ -59,7 +70,7 @@ const sendToSubscription = async (subRecord, payloadObj) => {
  * Send a real push notification to all subscriptions matching a predicate.
  */
 async function sendPushMatching(predicate, payload) {
-  if (!ensureConfigured() || !vapidPublicKey) return 0;
+  if (!(await ensureConfigured()) || !vapidPublicKey) return 0;
   try {
     const all = await dbHelper.pushSubscriptions.find();
     const targets = all.filter(predicate);
