@@ -120,33 +120,44 @@ export const AuthPortalApp: React.FC = () => {
   };
 
   useEffect(() => {
+    let active = true;
+    const initialView = resolveViewFromPath();
+
+    // Load legal policy versions in the background without blocking the portal UI
+    apiFetch('/api/auth/legal-policies').then((policies) => {
+      if (!active || !policies.ok || !policies.data?.policies) return;
+      setPolicyVersions({
+        terms: policies.data.policies.terms?.version || policies.data.policies.terms?.currentVersion || '2026-12-01',
+        privacy: policies.data.policies.privacy?.version || policies.data.policies.privacy?.currentVersion || '2026-12-01',
+      });
+    });
+
     (async () => {
       try {
-        const me = await apiFetch('/api/auth/session');
+        const [me, pending] = await Promise.all([
+          apiFetch('/api/auth/session'),
+          initialView === 'google-register' ? apiFetch('/api/auth/google-pending') : Promise.resolve(null),
+        ]);
+        if (!active) return;
+
         if (me.ok && me.data?.authenticated && me.data?.user) {
           window.location.replace('/admin/');
           return;
         }
-        const policies = await apiFetch('/api/auth/legal-policies');
-        if (policies.ok && policies.data?.policies) {
-          setPolicyVersions({
-            terms: policies.data.policies.terms?.version || policies.data.policies.terms?.currentVersion || '2026-12-01',
-            privacy: policies.data.policies.privacy?.version || policies.data.policies.privacy?.currentVersion || '2026-12-01',
-          });
-        }
-        if (resolveViewFromPath() === 'google-register') {
-          const pending = await apiFetch('/api/auth/google-pending');
-          if (pending.ok && pending.data?.success) {
-            setRegToken(pending.data.registrationToken || '');
-            setFirstName(pending.data.prefill?.firstName || '');
-            setLastName(pending.data.prefill?.lastName || '');
-            setRegEmail(pending.data.prefill?.email || '');
-          }
+        if (pending && pending.ok && pending.data?.success) {
+          setRegToken(pending.data.registrationToken || '');
+          setFirstName(pending.data.prefill?.firstName || '');
+          setLastName(pending.data.prefill?.lastName || '');
+          setRegEmail(pending.data.prefill?.email || '');
         }
       } finally {
-        setCheckingSession(false);
+        if (active) setCheckingSession(false);
       }
     })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Keep Google callback up to date without calling google.accounts.id.initialize repeatedly
@@ -442,10 +453,50 @@ export const AuthPortalApp: React.FC = () => {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-[75vh] items-center justify-center bg-slate-50 px-4">
-        <div className="rounded-2xl border border-slate-200 bg-white px-8 py-6 text-center shadow-xs">
-          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-600" />
-          <p className="mt-3 text-sm font-medium text-slate-600">Checking session...</p>
+      <div className="flex min-h-[82vh] items-center justify-center bg-slate-50 px-4 py-12">
+        <div className="w-full max-w-md">
+          <div className="mb-6 flex items-center justify-between">
+            <div className="h-4 w-24 animate-pulse rounded-md bg-slate-200/80" />
+            <div className="h-4 w-20 animate-pulse rounded-md bg-slate-200/80" />
+          </div>
+
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-7 shadow-sm sm:p-8">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <img src="/zentrio-mark.png" alt="Zentrio" className="h-8 w-8 rounded-lg object-contain" />
+                <span className="font-heading text-lg font-bold text-slate-900">Zentrio Portal</span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-600">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-600" />
+                Securing session
+              </span>
+            </div>
+
+            <div className="mt-7 space-y-2.5">
+              <div className="h-7 w-44 animate-pulse rounded-lg bg-slate-200/80" />
+              <div className="h-4 w-64 animate-pulse rounded-md bg-slate-100" />
+            </div>
+
+            <div className="mt-6 h-11 w-full animate-pulse rounded-xl border border-slate-200/80 bg-slate-100/90" />
+
+            <div className="my-5 flex items-center gap-3">
+              <div className="h-px flex-1 bg-slate-200" />
+              <div className="h-3 w-8 animate-pulse rounded bg-slate-200/70" />
+              <div className="h-px flex-1 bg-slate-200" />
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <div className="h-3.5 w-24 animate-pulse rounded bg-slate-200/80" />
+                <div className="h-11 w-full animate-pulse rounded-xl bg-slate-100" />
+              </div>
+              <div className="space-y-1.5">
+                <div className="h-3.5 w-20 animate-pulse rounded bg-slate-200/80" />
+                <div className="h-11 w-full animate-pulse rounded-xl bg-slate-100" />
+              </div>
+              <div className="mt-2 h-11 w-full animate-pulse rounded-xl bg-indigo-100/80" />
+            </div>
+          </div>
         </div>
       </div>
     );

@@ -108,14 +108,16 @@ export const WorkspaceApp: React.FC = () => {
   const [consentPrivacy, setConsentPrivacy] = useState(false);
 
   useEffect(() => {
+    let active = true;
     (async () => {
       const me = await apiFetch<{ authenticated?: boolean; user: WorkspaceUser | null }>('/api/auth/session');
+      if (!active) return;
+
       if (!me.ok || !me.data?.authenticated || !me.data?.user) {
         window.location.replace('/portal/client-login');
         return;
       }
       const u = me.data.user;
-      setUser(u);
       const r = String(u.role || 'client').toLowerCase();
       const allowedSections =
         r === 'admin' || r === 'admin_owner' || r === 'owner'
@@ -130,21 +132,29 @@ export const WorkspaceApp: React.FC = () => {
           : r === 'worker'
             ? 'tasks'
             : 'overview';
-      setActiveTab(initialTab);
 
-      const [consentRes, notifRes] = await Promise.all([
+      setUser(u);
+      setActiveTab(initialTab);
+      setLoading(false);
+
+      // Load consent status and notifications in the background without blocking workspace render
+      Promise.all([
         apiFetch('/api/auth/consent-status'),
         apiFetch<{ notifications: SystemNotification[] }>('/api/notifications'),
-      ]);
-
-      if (consentRes.ok && consentRes.data?.consentStatus?.needsReacceptance) {
-        setNeedsConsent(true);
-      }
-      if (notifRes.ok && Array.isArray(notifRes.data?.notifications)) {
-        setNotifications(notifRes.data.notifications);
-      }
-      setLoading(false);
+      ]).then(([consentRes, notifRes]) => {
+        if (!active) return;
+        if (consentRes.ok && consentRes.data?.consentStatus?.needsReacceptance) {
+          setNeedsConsent(true);
+        }
+        if (notifRes.ok && Array.isArray(notifRes.data?.notifications)) {
+          setNotifications(notifRes.data.notifications);
+        }
+      });
     })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -196,10 +206,70 @@ export const WorkspaceApp: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="rounded-2xl border border-slate-200 bg-white px-8 py-6 text-center shadow-xs">
-          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-600" />
-          <p className="mt-3 text-sm font-medium text-slate-600">Loading workspace...</p>
+      <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+        <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+            <div className="flex items-center gap-3">
+              <img src="/zentrio-mark.png" alt="Zentrio" className="h-7 w-7 object-contain" />
+              <span className="font-heading text-sm font-extrabold uppercase tracking-[0.18em] text-slate-950">
+                Zentrio
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-600" />
+                Loading Workspace
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="hidden md:block h-4 w-28 animate-pulse rounded bg-slate-200/80" />
+              <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-100" />
+              <div className="h-9 w-20 animate-pulse rounded-xl bg-slate-100" />
+            </div>
+          </div>
+        </header>
+
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 sm:px-6">
+          <aside className="hidden w-60 shrink-0 lg:block">
+            <div className="rounded-2xl border border-slate-200 bg-white p-3 space-y-2">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div
+                  key={i}
+                  className={`h-10 w-full animate-pulse rounded-xl ${i === 1 ? 'bg-indigo-50' : 'bg-slate-100/90'}`}
+                />
+              ))}
+            </div>
+          </aside>
+
+          <main className="flex-1 space-y-6">
+            <div className="flex items-center justify-between">
+              <div className="space-y-2">
+                <div className="h-7 w-48 animate-pulse rounded-lg bg-slate-200/80" />
+                <div className="h-4 w-72 animate-pulse rounded bg-slate-200/60" />
+              </div>
+              <div className="h-10 w-32 animate-pulse rounded-xl bg-indigo-100/70" />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+                  <div className="h-3.5 w-24 animate-pulse rounded bg-slate-200/80" />
+                  <div className="h-7 w-16 animate-pulse rounded-lg bg-slate-200/90" />
+                  <div className="h-3 w-32 animate-pulse rounded bg-slate-100" />
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="h-5 w-40 animate-pulse rounded bg-slate-200/80" />
+                <div className="h-8 w-24 animate-pulse rounded-lg bg-slate-100" />
+              </div>
+              <div className="space-y-3 pt-2">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-16 w-full animate-pulse rounded-xl bg-slate-100/80" />
+                ))}
+              </div>
+            </div>
+          </main>
         </div>
       </div>
     );
